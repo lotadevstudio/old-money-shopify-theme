@@ -1,0 +1,1 @@
+/home/lotadevstudio/Projects/Shopify/my-first-theme/AGENTS.md
