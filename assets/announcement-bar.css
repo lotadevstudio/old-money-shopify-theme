@@ -1,0 +1,201 @@
+/* ================================================
+   ANNOUNCEMENT BAR
+================================================ */
+
+.announcement-bar {
+  background: var(--bar-background, #171717);
+  color: var(--bar-text, #ffffff);
+  text-align: var(--bar-text-alignment, center);
+
+  min-height: 42px;
+  padding: 10px 24px;
+
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Shopify section wrapper */
+.announcement-bar-section:has(.announcement-bar) {
+  background: var(--bar-background, #171717);
+  margin: 0;
+  padding: 0;
+}
+
+/* ================================================
+   CONTENT LAYOUT
+================================================ */
+
+.announcement-bar__content {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 12px;
+
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.announcement-bar:not(.has-controls) .announcement-bar__content {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ================================================
+   MESSAGE VIEWPORT
+================================================ */
+
+.announcement-bar__viewport {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.announcement-bar__message {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+
+  font-size: var(--bar-font-size, 13px);
+  font-weight: var(--bar-font-weight, 500);
+  line-height: 1.4;
+  letter-spacing: 0.015em;
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(100%);
+  pointer-events: none;
+}
+
+/* Enable transitions only when animation is enabled */
+.announcement-bar[data-animate="true"] .announcement-bar__message {
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Active message */
+.announcement-bar__message.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+/* Incoming and outgoing messages stay visible during transition */
+.announcement-bar__message.is-entering,
+.announcement-bar__message.is-leaving {
+  visibility: visible;
+}
+
+/* Default direction: next message enters from right */
+.announcement-bar__message.is-entering {
+  opacity: 0;
+  transform: translateX(100%);
+}
+
+.announcement-bar__message.is-leaving {
+  opacity: 0;
+  transform: translateX(-100%);
+}
+
+/* Reverse direction: previous message enters from left */
+.announcement-bar.is-reverse .announcement-bar__message.is-entering {
+  transform: translateX(-100%);
+}
+
+.announcement-bar.is-reverse .announcement-bar__message.is-leaving {
+  transform: translateX(100%);
+}
+
+/* ================================================
+   MESSAGE LINKS
+================================================ */
+
+.announcement-bar__message a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.announcement-bar__message a:hover {
+  text-decoration: underline;
+}
+
+/* ================================================
+   NAVIGATION CONTROLS
+================================================ */
+
+.announcement-bar__arrow {
+  display: grid;
+  place-items: center;
+
+  width: 32px;
+  height: 32px;
+  padding: 0;
+
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+@media (hover: hover) {
+  .announcement-bar__arrow:hover {
+    background: rgb(128 128 128 / 15%);
+  }
+}
+
+.announcement-bar__arrow:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* ================================================
+   RESPONSIVE
+================================================ */
+
+@media (max-width: 749px) {
+  .announcement-bar {
+    min-height: 40px;
+    padding: 9px 12px;
+  }
+
+  .announcement-bar__content {
+    grid-template-columns: 24px minmax(0, 1fr) 24px;
+    gap: 6px;
+  }
+
+  .announcement-bar:not(.has-controls) .announcement-bar__content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .announcement-bar__message {
+    font-size: var(--bar-font-size, 12px);
+  }
+
+  .announcement-bar__arrow {
+    width: 24px;
+    height: 28px;
+    font-size: 19px;
+  }
+}
+
+/* ================================================
+   ACCESSIBILITY
+================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-bar__message,
+  .announcement-bar__arrow {
+    transition: none !important;
+  }
+}
