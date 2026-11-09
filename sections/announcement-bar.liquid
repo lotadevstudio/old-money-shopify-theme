@@ -1,11 +1,6 @@
 
-<style>
-  #shopify-section-{{ section.id }} {
-    background: {{ section.settings.background_color }};
-  }
-</style>
-{{ 'announcement-bar.js' | asset_url | script_tag }}
 {{ 'announcement-bar.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'announcement-bar.js' | asset_url }}" defer></script>
 
 {% liquid
   assign announcement_count = 0
@@ -24,11 +19,8 @@
     data-announcement-bar
     data-rotation-interval="{{ section.settings.rotation_interval }}"
     data-animate="{{ section.settings.enable_animation }}"
-    style="
-      --bar-background: {{ section.settings.background_color }};
-      --bar-text: {{ section.settings.text_color }};
-    "
   >
+
     <div class="announcement-bar__content">
 
       {% if announcement_count > 1 %}
@@ -92,18 +84,6 @@
   "class": "announcement-bar-section",
   "limit": 1,
   "settings": [
-    {
-      "type": "color",
-      "id": "background_color",
-      "label": "Background color",
-      "default": "#222222"
-    },
-    {
-      "type": "color",
-      "id": "text_color",
-      "label": "Text color",
-      "default": "#ffffff"
-    },
     {
       "type": "range",
       "id": "rotation_interval",

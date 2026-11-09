@@ -9,16 +9,18 @@
     left: 0;
     z-index: 20;
     width: 100%;
+    background: transparent;
   }
 </style>
 
 <header
   class="site-header full-width"
-  style="--header-text-color: {{ section.settings.text_color }};"
+  style="--header-text-color: var(--color-foreground);"
 >
   <div class="site-header__inner">
 
     <!-- Desktop menu -->
+
     <nav
       class="header__menu"
       data-position="{{ section.settings.menu_position }}"
@@ -32,6 +34,7 @@
     </nav>
 
     <!-- Desktop logo -->
+
     <div
       class="header__logo"
       data-position="{{ section.settings.logo_position }}"
@@ -42,6 +45,7 @@
     </div>
 
     <!-- Desktop icons -->
+
     <div
       class="header__icons"
       data-position="{{ section.settings.icons_position }}"
@@ -61,6 +65,7 @@
       {% if section.settings.show_cart %}
         <a href="{{ routes.cart_url }}" aria-label="Cart">
           {{ 'icon-cart.svg' | inline_asset_content }}
+
           {% if cart.item_count > 0 %}
             <sup>{{ cart.item_count }}</sup>
           {% endif %}
@@ -69,9 +74,11 @@
     </div>
 
     <!-- Mobile header -->
+
     <div class="header__mobile">
 
       <div class="header__mobile-left">
+
         <button
           class="header__menu-toggle"
           type="button"
@@ -85,10 +92,15 @@
         </button>
 
         {% if section.settings.show_search %}
-          <a href="{{ routes.search_url }}" aria-label="Search" class="header__mobile-search">
+          <a
+            href="{{ routes.search_url }}"
+            aria-label="Search"
+            class="header__mobile-search"
+          >
             {{ 'icon-search.svg' | inline_asset_content }}
           </a>
         {% endif %}
+
       </div>
 
       <div class="header__mobile-logo">
@@ -98,6 +110,7 @@
       </div>
 
       <div class="header__mobile-icons">
+
         {% if section.settings.show_account %}
           <a href="{{ routes.account_url }}" aria-label="Account">
             {{ 'icon-account.svg' | inline_asset_content }}
@@ -107,17 +120,21 @@
         {% if section.settings.show_cart %}
           <a href="{{ routes.cart_url }}" aria-label="Cart">
             {{ 'icon-cart.svg' | inline_asset_content }}
+
             {% if cart.item_count > 0 %}
               <sup>{{ cart.item_count }}</sup>
             {% endif %}
           </a>
         {% endif %}
+
       </div>
 
     </div>
+
   </div>
 
   <!-- Mobile navigation drawer -->
+
   <nav
     class="header__mobile-menu"
     id="MobileMenu-{{ section.id }}"
@@ -130,6 +147,7 @@
       </a>
     {% endfor %}
   </nav>
+
 </header>
 
 {% schema %}
@@ -178,7 +196,7 @@
     {
       "type": "color",
       "id": "text_color",
-      "label": "Text and icon color",
+      "label": "Header text and icon color",
       "default": "#FFFFFF"
     },
     {

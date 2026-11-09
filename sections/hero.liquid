@@ -1,42 +1,83 @@
 
 {{ 'hero.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'hero.js' | asset_url }}" defer></script>
 
-<section class="hero full-width">
+{% assign hero_image_alt = section.settings.image.alt
+  | default: section.settings.image_alt
+  | default: section.settings.heading
+  | escape
+%}
 
-  {% if section.settings.image != blank %}
-    {{
-      section.settings.image
-      | image_url: width: 2400
-      | image_tag:
-        class: 'hero__image',
-        loading: 'eager'
-    }}
-  {% else %}
-    <img
-      class="hero__image"
-        src="https://images.unsplash.com/photo-1771092358890-0db24db44e56?auto=format&fit=crop&w=3000&q=85"
-      alt="Model wearing minimalist black menswear"
-      fetchpriority="high"
-    >
-  {% endif %}
+{% assign hero_link = section.settings.button_link
+  | default: routes.all_products_collection_url
+%}
 
-  <div class="hero__overlay"></div>
+<section
+  class="hero full-width"
+  data-hero-parallax
+  aria-label="{{ section.settings.heading | escape }}"
+>
 
+  <!-- Background image -->
+  <div class="hero__image-wrapper">
+
+    {% if section.settings.image != blank %}
+
+      {{
+        section.settings.image
+        | image_url: width: 2400
+        | image_tag:
+          class: 'hero__image',
+          alt: hero_image_alt,
+          loading: 'eager',
+          fetchpriority: 'high',
+          decoding: 'async',
+          widths: '750, 1100, 1500, 2000, 2400',
+          sizes: '100vw'
+      }}
+
+    {% else %}
+
+      <img
+        class="hero__image"
+        src="https://images.unsplash.com/photo-1771092358890-0db24db44e56?auto=format&fit=crop&w=2400&q=85"
+        alt="{{ hero_image_alt }}"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        width="2400"
+        height="1600"
+      >
+
+    {% endif %}
+
+  </div>
+
+  <!-- Image overlay -->
+  <div class="hero__overlay" aria-hidden="true"></div>
+
+  <!-- Hero content -->
   <div class="
-  hero__content
-  hero__content--{{ section.settings.vertical_position }}
-  hero__content--{{ section.settings.horizontal_position }}
-">
-    <h1 class="hero__heading">
-      {{ section.settings.heading }}
-    </h1>
+    hero__content
+    hero__content--{{ section.settings.vertical_position }}
+    hero__content--{{ section.settings.horizontal_position }}
+  ">
 
-    <a
-      href="{{ section.settings.button_link }}"
-      class="hero__link"
-    >
-      {{ section.settings.button_label }}
-    </a>
+    {% if section.settings.heading != blank %}
+      <h1 class="hero__heading">
+        {{ section.settings.heading | escape }}
+      </h1>
+    {% endif %}
+
+    {% if section.settings.button_label != blank %}
+      <a
+        href="{{ hero_link }}"
+        class="hero__link"
+      >
+        <span>{{ section.settings.button_label | escape }}</span>
+      </a>
+    {% endif %}
+
   </div>
 
 </section>
@@ -49,6 +90,12 @@
       "type": "image_picker",
       "id": "image",
       "label": "Background image"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "info": "Describe the image for accessibility and search engines."
     },
     {
       "type": "text",
@@ -68,27 +115,45 @@
       "label": "Link"
     },
     {
-  "type": "select",
-  "id": "vertical_position",
-  "label": "Vertical position",
-  "default": "bottom",
-  "options": [
-    { "value": "top", "label": "Top" },
-    { "value": "middle", "label": "Middle" },
-    { "value": "bottom", "label": "Bottom" }
-  ]
-},
-{
-  "type": "select",
-  "id": "horizontal_position",
-  "label": "Horizontal position",
-  "default": "left",
-  "options": [
-    { "value": "left", "label": "Left" },
-    { "value": "center", "label": "Center" },
-    { "value": "right", "label": "Right" }
-  ]
-}
+      "type": "select",
+      "id": "vertical_position",
+      "label": "Vertical position",
+      "default": "bottom",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "middle",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "horizontal_position",
+      "label": "Horizontal position",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    }
   ],
   "presets": [
     {
