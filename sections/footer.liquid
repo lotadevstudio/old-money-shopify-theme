@@ -1,56 +1,121 @@
-<footer>
-  <div class="footer__copyright">
-    &copy;
-    {{ 'now' | date: '%Y' }}
-    {{ shop.name | link_to: routes.root_url }}, {{ powered_by_link }}
-  </div>
 
-  <div class="footer__links">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
+{{ 'footer.css' | asset_url | stylesheet_tag }}
 
-  <div class="footer__payment">
-    {% if section.settings.show_payment_icons %}
-      {% for type in shop.enabled_payment_types %}
-        {{ type | payment_type_svg_tag }}
-      {% endfor %}
+<footer class="site-footer full-width">
+  <div class="site-footer__inner">
+
+    <!-- Brand -->
+    <a href="{{ routes.root_url }}" class="footer__logo">
+      {{ shop.name | escape }}
+    </a>
+
+    <!-- Search -->
+    <form action="{{ routes.search_url }}" method="get" class="footer__search">
+      <input
+        type="search"
+        name="q"
+        placeholder="Search products..."
+        aria-label="Search products"
+      >
+
+      <input type="hidden" name="type" value="product">
+
+      <button type="submit" aria-label="Submit search">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="10.8" cy="10.8" r="6.8"/>
+          <path d="m16 16 5 5"/>
+        </svg>
+      </button>
+    </form>
+
+    <!-- Navigation -->
+    {% if section.settings.menu != blank %}
+      <nav class="footer__navigation" aria-label="Footer navigation">
+        {% for link in section.settings.menu.links %}
+          <a href="{{ link.url }}">
+            {{ link.title | escape }}
+          </a>
+        {% endfor %}
+      </nav>
     {% endif %}
+
+    <!-- Bottom -->
+    <div class="footer__bottom">
+
+      <p class="footer__copyright">
+        © {{ 'now' | date: '%Y' }} {{ shop.name | escape }}.
+        All rights reserved.
+      </p>
+
+      <!-- Social links -->
+      <div class="footer__socials">
+        {% if settings.social_instagram_link != blank %}
+          <a href="{{ settings.social_instagram_link }}" target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
+        {% endif %}
+
+        {% if settings.social_facebook_link != blank %}
+          <a href="{{ settings.social_facebook_link }}" target="_blank" rel="noopener noreferrer">
+            Facebook
+          </a>
+        {% endif %}
+
+        {% if settings.social_tiktok_link != blank %}
+          <a href="{{ settings.social_tiktok_link }}" target="_blank" rel="noopener noreferrer">
+            TikTok
+          </a>
+        {% endif %}
+
+        {% if settings.social_youtube_link != blank %}
+          <a href="{{ settings.social_youtube_link }}" target="_blank" rel="noopener noreferrer">
+            YouTube
+          </a>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- Payment methods -->
+    {% if section.settings.show_payment_icons and shop.enabled_payment_types != empty %}
+      <div class="footer__payments">
+        {% for type in shop.enabled_payment_types %}
+          {{ type | payment_type_svg_tag }}
+        {% endfor %}
+      </div>
+    {% endif %}
+
   </div>
 </footer>
 
-{% stylesheet %}
-  footer {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 2rem;
-  }
-  footer a {
-    text-decoration: none;
-    color: var(--color-foreground);
-  }
-  footer .footer__links,
-  footer .footer__payment {
-    display: flex;
-    gap: 1rem;
-  }
-{% endstylesheet %}
-
 {% schema %}
 {
-  "name": "t:general.footer",
+  "name": "Footer",
   "settings": [
     {
       "type": "link_list",
       "id": "menu",
-      "label": "t:labels.menu"
+      "label": "Footer menu"
     },
     {
       "type": "checkbox",
       "id": "show_payment_icons",
-      "label": "t:labels.show_payment_icons",
+      "label": "Show payment icons",
       "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer"
     }
   ]
 }
