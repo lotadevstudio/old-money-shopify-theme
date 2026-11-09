@@ -20,6 +20,12 @@
         "default": "work_sans_n4",
         "label": "t:general.primary"
       },
+      {
+        "type": "font_picker",
+        "id": "type_heading_font",
+        "default": "libre_baskerville_n4",
+        "label": "Heading font"
+      }
     ]
   },
   {
@@ -59,14 +65,20 @@
       {
         "type": "color",
         "id": "background_color",
-        "default": "#FFFFFF",
-        "label": "t:labels.background"
+        "default": "#F3F2EE",
+        "label": "Background"
       },
       {
         "type": "color",
         "id": "foreground_color",
-        "default": "#333333",
-        "label": "t:labels.foreground"
+        "default": "#292A28",
+        "label": "Foreground"
+      },
+      {
+        "type": "color",
+        "id": "accent_color",
+        "default": "#A48660",
+        "label": "Accent color"
       },
       {
         "type": "range",
