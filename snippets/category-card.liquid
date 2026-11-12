@@ -1,0 +1,40 @@
+{% assign category_image = collection.image %}
+{% assign category_title = collection.title %}
+{% assign category_alt = category_image.alt | default: category_title %}
+
+<a
+  href="{{ collection.url }}"
+  class="category-card"
+  aria-label="Shop {{ category_title | escape }}"
+>
+  <div class="category-card__media">
+
+    {% if category_image != blank %}
+      {{
+        category_image
+        | image_url: width: 1000
+        | image_tag:
+          class: 'category-card__image',
+          widths: '300, 450, 600, 800, 1000',
+          sizes: '(min-width: 750px) 25vw, 75vw',
+          loading: 'lazy',
+          alt: category_alt
+      }}
+    {% else %}
+      {{ 'collection-1' | placeholder_svg_tag: 'category-card__placeholder' }}
+    {% endif %}
+
+    <div class="category-card__overlay"></div>
+
+    <div class="category-card__content">
+      <h3 class="category-card__title">
+        {{ category_title | escape }}
+      </h3>
+
+      <span class="category-card__arrow" aria-hidden="true">
+        ↗
+      </span>
+    </div>
+
+  </div>
+</a>
