@@ -1,20 +1,35 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
       "type": "hero",
       "settings": {}
+    },
+    "shop_by_category": {
+      "type": "shop-by-category",
+      "settings": {
+        "eyebrow": "Explore our collections",
+        "heading": "Shop by category",
+        "subheading": "Find your everyday essentials.",
+        "description_display": "none",
+        "collections": [
+          "essential-tees",
+          "oversized-tees",
+          "polo-shirts",
+          "new-arrivals"
+        ]
+      }
+    },
+    "best_sellers": {
+      "type": "best-sellers",
+      "settings": {
+        "eyebrow": "The customer favourites",
+        "heading": "Best sellers",
+        "subheading": "Our most-loved everyday essentials.",
+        "collection": "best-sellers",
+        "products_to_show": 4,
+        "show_view_all": true
+      }
     }
   },
-  "order": [
-    "main"
-  ]
+  "order": ["main", "shop_by_category", "best_sellers"]
 }

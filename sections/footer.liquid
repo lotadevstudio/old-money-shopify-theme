@@ -57,30 +57,30 @@
       </p>
 
       <!-- Social links -->
+      {% assign social_platforms = 'instagram,facebook,tiktok,x,snapchat,linkedin,pinterest,youtube,whatsapp,discord,threads,twitch' | split: ',' %}
+
       <div class="footer__socials">
-        {% if settings.social_instagram_link != blank %}
-          <a href="{{ settings.social_instagram_link }}" target="_blank" rel="noopener noreferrer">
-            Instagram
-          </a>
-        {% endif %}
+        {% for platform in social_platforms %}
+          {% assign setting_id = 'social_' | append: platform | append: '_link' %}
+          {% assign social_url = settings[setting_id] %}
 
-        {% if settings.social_facebook_link != blank %}
-          <a href="{{ settings.social_facebook_link }}" target="_blank" rel="noopener noreferrer">
-            Facebook
-          </a>
-        {% endif %}
-
-        {% if settings.social_tiktok_link != blank %}
-          <a href="{{ settings.social_tiktok_link }}" target="_blank" rel="noopener noreferrer">
-            TikTok
-          </a>
-        {% endif %}
-
-        {% if settings.social_youtube_link != blank %}
-          <a href="{{ settings.social_youtube_link }}" target="_blank" rel="noopener noreferrer">
-            YouTube
-          </a>
-        {% endif %}
+          {% if social_url != blank %}
+            <a
+              href="{{ social_url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {% case platform %}
+                {% when 'x' %}X
+                {% when 'tiktok' %}TikTok
+                {% when 'linkedin' %}LinkedIn
+                {% when 'pinterest' %}Pinterest
+                {% when 'whatsapp' %}WhatsApp
+                {% else %}{{ platform | capitalize }}
+              {% endcase %}
+            </a>
+          {% endif %}
+        {% endfor %}
       </div>
 
     </div>

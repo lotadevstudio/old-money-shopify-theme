@@ -1,0 +1,180 @@
+
+{% assign product_image = product.featured_image %}
+{% assign product_alt = product_image.alt | default: product.title %}
+{% assign current_variant = product.selected_or_first_available_variant %}
+
+<article class="product-card">
+
+  <!-- Product image -->
+
+  <a
+    href="{{ product.url }}"
+    class="product-card__media"
+    aria-label="View {{ product.title | escape }}"
+  >
+    {% if product_image != blank %}
+      {{
+        product_image
+        | image_url: width: 900
+        | image_tag:
+          class: 'product-card__image',
+          widths: '300, 450, 600, 750, 900',
+          sizes: '(min-width: 750px) 25vw, 50vw',
+          loading: 'lazy',
+          alt: product_alt
+      }}
+    {% else %}
+      {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
+    {% endif %}
+
+    {% unless product.available %}
+      <span class="product-card__sold-out">
+        Sold out
+      </span>
+    {% endunless %}
+  </a>
+
+  <!-- Product information -->
+
+  <div class="product-card__details">
+
+    <div class="product-card__info">
+      <a
+        href="{{ product.url }}"
+        class="product-card__title"
+      >
+        {{ product.title | escape }}
+      </a>
+
+      <p class="product-card__price">
+        {% if product.price_varies %}
+          From {{ product.price_min | money }}
+        {% else %}
+          {{ product.price | money }}
+        {% endif %}
+      </p>
+    </div>
+
+    <!-- Colour swatches -->
+
+    {% for option in product.options_with_values %}
+      {% assign option_name = option.name | downcase %}
+
+      {% if option_name == 'color' or option_name == 'colour' %}
+
+        <div
+          class="product-card__swatches"
+          aria-label="Available colours"
+        >
+          {% for option_value in option.values %}
+            {% assign swatch_name = option_value.name | default: option_value %}
+            {% assign swatch_color = option_value.swatch.color %}
+
+            {% if swatch_color == blank %}
+            {% assign downcased_swatch_name = swatch_name | downcase %}
+            {% case downcased_swatch_name %}
+              {% when 'black' %}
+                  {% assign swatch_color = '#292A28' %}
+                {% when 'white' %}
+                  {% assign swatch_color = '#F3F2EE' %}
+                {% when 'cream' %}
+                  {% assign swatch_color = '#D8CBB5' %}
+                {% when 'off-white' %}
+                  {% assign swatch_color = '#EAE7DF' %}
+                {% when 'charcoal' %}
+                  {% assign swatch_color = '#454545' %}
+                {% when 'grey' or 'gray' %}
+                  {% assign swatch_color = '#A5A5A0' %}
+                {% when 'navy' %}
+                  {% assign swatch_color = '#202F46' %}
+                {% when 'beige' %}
+                  {% assign swatch_color = '#C9B99F' %}
+                {% when 'brown' %}
+                  {% assign swatch_color = '#76543C' %}
+                {% when 'blue' %}
+                  {% assign swatch_color = '#4C6C8A' %}
+                {% when 'green' %}
+                  {% assign swatch_color = '#536B55' %}
+                {% when 'red' %}
+                  {% assign swatch_color = '#9B3D3D' %}
+                {% else %}
+                  {% assign swatch_color = '#D8D8D8' %}
+              {% endcase %}
+            {% endif %}
+
+            <span
+              class="product-card__swatch"
+              title="{{ swatch_name | escape }}"
+              style="--swatch-color: {{ swatch_color }};"
+            ></span>
+          {% endfor %}
+        </div>
+
+      {% endif %}
+    {% endfor %}
+
+    <!-- Quick add -->
+
+    {% if product.available %}
+
+      {% form 'product', product, class: 'product-card__form' %}
+
+        {% if product.has_only_default_variant %}
+
+          <input
+            type="hidden"
+            name="id"
+            value="{{ current_variant.id }}"
+          >
+
+        {% else %}
+
+          <label
+            class="visually-hidden"
+            for="Variant-{{ section.id }}-{{ product.id }}"
+          >
+            Choose a product variant
+          </label>
+
+          <select
+            id="Variant-{{ section.id }}-{{ product.id }}"
+            name="id"
+            class="product-card__variant-select"
+          >
+            {% for variant in product.variants %}
+              <option
+                value="{{ variant.id }}"
+                {% if variant.id == current_variant.id %}selected{% endif %}
+                {% unless variant.available %}disabled{% endunless %}
+              >
+                {{ variant.title | escape }}
+                {% unless variant.available %} - Sold out{% endunless %}
+              </option>
+            {% endfor %}
+          </select>
+
+        {% endif %}
+
+        <button
+          type="submit"
+          class="product-card__quick-add"
+        >
+          Quick add <span aria-hidden="true">+</span>
+        </button>
+
+      {% endform %}
+
+    {% else %}
+
+      <button
+        type="button"
+        class="product-card__quick-add"
+        disabled
+      >
+        Sold out
+      </button>
+
+    {% endif %}
+
+  </div>
+</article>
