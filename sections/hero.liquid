@@ -1,6 +1,5 @@
 
 {{ 'hero.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'hero.js' | asset_url }}" defer></script>
 
 {% assign hero_image_alt = section.settings.image.alt
   | default: section.settings.image_alt
@@ -14,7 +13,6 @@
 
 <section
   class="hero full-width"
-  data-hero-parallax
   aria-label="{{ section.settings.heading | escape }}"
 >
 
@@ -40,7 +38,7 @@
 
       <img
         class="hero__image"
-        src="https://images.unsplash.com/photo-1771092358890-0db24db44e56?auto=format&fit=crop&w=2400&q=85"
+        src="https://images.openai.com/static-rsc-4/e_PRX8Q57JAitu4bfXDHo3t0VH-5CQhgeT3T8DE9bN_eExOLlFjpM-vcctV8DVgbdnzD95AZ2DkXK10Xgen21bIT8JlZF0aScChUjSyj-BglInYDAKPOhmq4J81stx11xET_ylFlqVPh6AjXPdCMWN2SeJ_gd0ofOPIB1Q8vP3YOESLhtmISrGBcS50XX77m?purpose=fullsize"
         alt="{{ hero_image_alt }}"
         loading="eager"
         fetchpriority="high"
