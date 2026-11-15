@@ -29,7 +29,21 @@
         "products_to_show": 4,
         "show_view_all": true
       }
+    },
+    "brand_statement": {
+      "type": "brand-statement",
+      "settings": {}
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {}
     }
   },
-  "order": ["main", "shop_by_category", "best_sellers"]
+  "order": [
+    "main",
+    "shop_by_category",
+    "best_sellers",
+    "brand_statement",
+    "newsletter"
+  ]
 }

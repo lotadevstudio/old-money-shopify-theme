@@ -1,41 +1,48 @@
 
 {% assign product_image = product.featured_image %}
+{% assign secondary_image = product.images[1] %}
 {% assign product_alt = product_image.alt | default: product.title %}
 {% assign current_variant = product.selected_or_first_available_variant %}
 
 <article class="product-card">
 
-  <!-- Product image -->
-
+  <!-- Product images -->
   <a
     href="{{ product.url }}"
-    class="product-card__media"
+    class="product-card__media{% if secondary_image != blank %} product-card__media--has-secondary{% endif %}"
     aria-label="View {{ product.title | escape }}"
   >
     {% if product_image != blank %}
       {{
         product_image
-        | image_url: width: 900
+        | image_url: width: 1000
         | image_tag:
-          class: 'product-card__image',
-          widths: '300, 450, 600, 750, 900',
-          sizes: '(min-width: 750px) 25vw, 50vw',
+          class: 'product-card__image product-card__image--primary',
+          widths: '300, 450, 600, 750, 900, 1000',
+          sizes: '(min-width: 1200px) 25vw, (min-width: 750px) 33vw, 50vw',
           loading: 'lazy',
           alt: product_alt
       }}
+
+      {% if secondary_image != blank %}
+        {{
+          secondary_image
+          | image_url: width: 1000
+          | image_tag:
+            class: 'product-card__image product-card__image--secondary',
+            widths: '300, 450, 600, 750, 900, 1000',
+            sizes: '(min-width: 1200px) 25vw, (min-width: 750px) 33vw, 50vw',
+            loading: 'lazy',
+            alt: ''
+        }}
+      {% endif %}
+
     {% else %}
       {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
     {% endif %}
-
-    {% unless product.available %}
-      <span class="product-card__sold-out">
-        Sold out
-      </span>
-    {% endunless %}
   </a>
 
   <!-- Product information -->
-
   <div class="product-card__details">
 
     <div class="product-card__info">
@@ -56,12 +63,10 @@
     </div>
 
     <!-- Colour swatches -->
-
     {% for option in product.options_with_values %}
       {% assign option_name = option.name | downcase %}
 
       {% if option_name == 'color' or option_name == 'colour' %}
-
         <div
           class="product-card__swatches"
           aria-label="Available colours"
@@ -71,9 +76,10 @@
             {% assign swatch_color = option_value.swatch.color %}
 
             {% if swatch_color == blank %}
-            {% assign downcased_swatch_name = swatch_name | downcase %}
-            {% case downcased_swatch_name %}
-              {% when 'black' %}
+              {% assign downcased_swatch_name = swatch_name | downcase %}
+
+              {% case downcased_swatch_name %}
+                {% when 'black' %}
                   {% assign swatch_color = '#292A28' %}
                 {% when 'white' %}
                   {% assign swatch_color = '#F3F2EE' %}
@@ -109,12 +115,10 @@
             ></span>
           {% endfor %}
         </div>
-
       {% endif %}
     {% endfor %}
 
     <!-- Quick add -->
-
     {% if product.available %}
 
       {% form 'product', product, class: 'product-card__form' %}
@@ -159,7 +163,8 @@
           type="submit"
           class="product-card__quick-add"
         >
-          Quick add <span aria-hidden="true">+</span>
+          <span>Quick add</span>
+          <span aria-hidden="true">+</span>
         </button>
 
       {% endform %}
@@ -171,7 +176,8 @@
         class="product-card__quick-add"
         disabled
       >
-        Sold out
+        <span>Sold out</span>
+        <span aria-hidden="true">—</span>
       </button>
 
     {% endif %}

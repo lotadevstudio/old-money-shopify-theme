@@ -1,0 +1,138 @@
+
+{{ 'newsletter.css' | asset_url | stylesheet_tag }}
+
+<section class="newsletter full-width">
+  <div class="newsletter__container">
+
+    {% if section.settings.eyebrow != blank %}
+      <span class="newsletter__eyebrow">
+        {{ section.settings.eyebrow | escape }}
+      </span>
+    {% endif %}
+
+    <h2 class="newsletter__heading">
+      {{ section.settings.heading | escape }}
+    </h2>
+
+    {% if section.settings.description != blank %}
+      <p class="newsletter__description">
+        {{ section.settings.description | escape }}
+      </p>
+    {% endif %}
+
+    {% assign newsletter_form_id = 'NewsletterForm-' | append: section.id %}
+
+    {% form 'customer', id: newsletter_form_id, class: 'newsletter__form' %}
+
+      <input
+        type="hidden"
+        name="contact[tags]"
+        value="newsletter"
+      >
+
+      <label
+        class="newsletter__visually-hidden"
+        for="NewsletterEmail-{{ section.id }}"
+      >
+        Email address
+      </label>
+
+      <input
+        id="NewsletterEmail-{{ section.id }}"
+        class="newsletter__input"
+        type="email"
+        name="contact[email]"
+        value="{{ form.email | escape }}"
+        placeholder="{{ section.settings.placeholder | escape }}"
+        autocomplete="email"
+        autocorrect="off"
+        autocapitalize="off"
+        required
+      >
+
+      <button
+        class="newsletter__button"
+        type="submit"
+        name="commit"
+      >
+        {{ section.settings.button_label | escape }}
+        <span aria-hidden="true">↗</span>
+      </button>
+
+      {% if form.errors %}
+        <div class="newsletter__message newsletter__message--error" role="alert">
+          {{ form.errors | default_errors }}
+        </div>
+      {% endif %}
+
+      {% if form.posted_successfully? %}
+        <p class="newsletter__message newsletter__message--success" role="status">
+          {{ section.settings.success_message | escape }}
+        </p>
+      {% endif %}
+
+    {% endform %}
+
+    {% if section.settings.privacy_text != blank %}
+      <p class="newsletter__privacy">
+        {{ section.settings.privacy_text | escape }}
+      </p>
+    {% endif %}
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Stay in the know"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Less noise. Better essentials."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Get first access to new arrivals, everyday essentials and occasional updates from Basic Tee's."
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Email placeholder",
+      "default": "Your email address"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Sign me up"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thank you for subscribing. Welcome to Basic Tee's."
+    },
+    {
+      "type": "text",
+      "id": "privacy_text",
+      "label": "Privacy note",
+      "default": "By subscribing, you agree to receive occasional emails from Basic Tee's. Unsubscribe anytime."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter"
+    }
+  ]
+}
+{% endschema %}
