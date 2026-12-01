@@ -1,0 +1,306 @@
+/* ========================================
+   COLLECTION PAGE
+======================================== */
+
+.main-collection {
+  width: 100%;
+  color: var(--color-foreground);
+  background: var(--color-background);
+}
+
+/* ========================================
+   COLLECTION INTRODUCTION
+======================================== */
+
+.collection-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+
+  width: min(calc(100% - 80px), var(--page-width, 1400px));
+  margin: 0 auto;
+  padding: 52px 0 32px;
+
+  border-bottom: 1px solid rgba(41, 42, 40, 0.14);
+}
+
+.collection-intro__main {
+  max-width: 680px;
+}
+
+.collection-intro__eyebrow {
+  display: block;
+  margin-bottom: 12px;
+
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.collection-intro__title {
+  margin: 0;
+
+  color: var(--color-foreground);
+  font-family: var(--font-heading--family);
+  font-style: var(--font-heading--style);
+  font-weight: var(--font-heading--weight);
+
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.collection-intro__description {
+  max-width: 560px;
+  margin-top: 12px;
+
+  font-family: var(--font-primary--family);
+  font-size: 12px;
+  line-height: 1.7;
+  opacity: 0.65;
+}
+
+.collection-intro__description p {
+  margin: 0;
+}
+
+.collection-intro__count {
+  flex-shrink: 0;
+  margin: 0 0 5px;
+
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+}
+
+/* ========================================
+   COLLECTION CONTENT
+======================================== */
+
+.collection-content {
+  width: min(calc(100% - 80px), var(--page-width, 1400px));
+  margin-inline: auto;
+  padding-bottom: 80px;
+}
+
+/* ========================================
+   TOOLBAR
+======================================== */
+
+.collection-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 18px 0;
+  margin-bottom: 24px;
+
+  border-bottom: 1px solid rgba(41, 42, 40, 0.14);
+}
+
+.collection-toolbar__count {
+  margin: 0;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.collection-toolbar__sort {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.collection-toolbar__sort label {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.collection-toolbar__sort select {
+  min-width: 150px;
+  min-height: 38px;
+  padding: 0 30px 0 10px;
+
+  border: 1px solid rgba(41, 42, 40, 0.2);
+  border-radius: 0;
+
+  background: transparent;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.collection-toolbar__sort button {
+  min-height: 38px;
+  padding: 0 15px;
+
+  border: 1px solid var(--color-foreground);
+  border-radius: 0;
+
+  background: var(--color-foreground);
+  color: var(--color-background);
+
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.collection-toolbar__sort select:focus-visible,
+.collection-toolbar__sort button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* ========================================
+   PRODUCT GRID
+======================================== */
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 36px 18px;
+}
+
+.collection-empty {
+  padding: 60px 0;
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* ========================================
+   PAGINATION
+======================================== */
+
+.collection-pagination {
+  display: flex;
+  justify-content: center;
+  padding-top: 56px;
+}
+
+.collection-pagination .pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.collection-pagination .pagination__item,
+.collection-pagination a,
+.collection-pagination span {
+  color: var(--color-foreground);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.collection-pagination a {
+  padding: 8px 11px;
+  border: 1px solid rgba(41, 42, 40, 0.18);
+}
+
+.collection-pagination a:hover {
+  border-color: var(--color-foreground);
+}
+
+.collection-pagination .current {
+  padding: 8px 11px;
+  background: var(--color-foreground);
+  color: var(--color-background);
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (min-width: 750px) and (max-width: 989px) {
+  .collection-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px 14px;
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 749px) {
+  .collection-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+
+    width: calc(100% - 32px);
+    padding: 36px 0 24px;
+  }
+
+  .collection-intro__title {
+    font-size: clamp(30px, 9vw, 40px);
+  }
+
+  .collection-intro__description {
+    margin-top: 10px;
+    font-size: 11px;
+  }
+
+  .collection-intro__count {
+    font-size: 10px;
+  }
+
+  .collection-content {
+    width: calc(100% - 32px);
+    padding-bottom: 52px;
+  }
+
+  .collection-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+
+    padding: 14px 0;
+    margin-bottom: 20px;
+  }
+
+  .collection-toolbar__sort {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .collection-toolbar__sort label {
+    flex-shrink: 0;
+  }
+
+  .collection-toolbar__sort select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .collection-toolbar__sort button {
+    padding-inline: 12px;
+  }
+
+  .collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 11px;
+  }
+
+  .collection-pagination {
+    padding-top: 40px;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-toolbar__sort button {
+    transition: none;
+  }
+}

@@ -1,47 +1,113 @@
-{% comment %}
-  This section is used in the collection template to render collection page
-  listing all products within a collection.
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
-{% endcomment %}
+{{ 'collection.css' | asset_url | stylesheet_tag }}
+{{ 'product-card.css' | asset_url | stylesheet_tag }}
 
-<h1>{{ collection.title }}</h1>
+<section class="main-collection full-width">
 
-<div class="collection-products">
-  {% paginate collection.products by 20 %}
-    {% for product in collection.products %}
-      <div class="collection-product">
-        {% if product.featured_image %}
-          {% render 'image',
-            class: 'collection-product__image',
-            image: product.featured_image,
-            url: product.url,
-            width: 400,
-            height: 400,
-            crop: 'center'
-          %}
-        {% endif %}
-        <div class="collection-product__content">
-          <p>{{ product.title | escape | link_to: product.url }}</p>
-          <p>{{ product.price | money }}</p>
+  {% comment %} Collection introduction {% endcomment %}
+  <header class="collection-intro">
+
+    <div class="collection-intro__main">
+
+      <span class="collection-intro__eyebrow">
+        THE COLLECTION
+      </span>
+
+      <h1 class="collection-intro__title">
+        {{ collection.title | escape }}
+      </h1>
+
+      {% if collection.description != blank %}
+        <div class="collection-intro__description">
+          {{ collection.description }}
         </div>
+      {% endif %}
+
+    </div>
+
+    <p class="collection-intro__count">
+      {{ collection.products_count }}
+      {% if collection.products_count == 1 %}
+        product
+      {% else %}
+        products
+      {% endif %}
+    </p>
+
+  </header>
+
+  {% comment %} Product listing {% endcomment %}
+  <div class="collection-content">
+
+    {% paginate collection.products by 16 %}
+
+      <div class="collection-toolbar">
+
+        <p class="collection-toolbar__count">
+          Showing {{ paginate.items }} of {{ collection.products_count }} products
+        </p>
+
+        <form
+          class="collection-toolbar__sort"
+          action="{{ collection.url }}"
+          method="get"
+        >
+          <label for="CollectionSort">
+            Sort by
+          </label>
+
+          <select name="sort_by" id="CollectionSort">
+            {% for option in collection.sort_options %}
+              <option
+                value="{{ option.value | escape }}"
+                {% if option.value == collection.sort_by %}selected{% endif %}
+              >
+                {{ option.name | escape }}
+              </option>
+            {% endfor %}
+          </select>
+
+          <button type="submit">
+            Apply
+          </button>
+        </form>
+
       </div>
-    {% endfor %}
 
-    {{ paginate | default_pagination }}
-  {% endpaginate %}
-</div>
+      {% if collection.products.size > 0 %}
 
-{% stylesheet %}
-  .collection-products {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
-  }
-{% endstylesheet %}
+        <div class="collection-grid">
+          {% for product in collection.products %}
+            {% render 'product-card', product: product %}
+          {% endfor %}
+        </div>
+
+      {% else %}
+
+        <p class="collection-empty">
+          No products found in this collection.
+        </p>
+
+      {% endif %}
+
+      {% if paginate.pages > 1 %}
+        <nav
+          class="collection-pagination"
+          aria-label="Pagination"
+        >
+          {{ paginate | default_pagination }}
+        </nav>
+      {% endif %}
+
+    {% endpaginate %}
+
+  </div>
+
+</section>
 
 {% schema %}
 {
-  "name": "t:general.collection",
+  "name": "Main collection",
   "settings": []
 }
 {% endschema %}

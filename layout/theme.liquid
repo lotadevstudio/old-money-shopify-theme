@@ -13,7 +13,7 @@
     {{ content_for_header }}
   </head>
 
-  <body>
+  <body class="{% if template.name == 'collection' %}template-collection{% endif %}">
     {% sections 'header-group' %}
 
     {{ content_for_layout }}
