@@ -91,5 +91,25 @@
         "default": 4
       }
     ]
+  },
+
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "cart_free_shipping_enabled",
+        "label": "Show free shipping progress",
+        "default": true
+      },
+      {
+        "type": "number",
+        "id": "cart_free_shipping_goal",
+        "label": "Free shipping goal",
+        "info": "Enter the minimum order subtotal required for free shipping, in your store currency.",
+        "default": 75,
+        "min": 1
+      }
+    ]
   }
 ]

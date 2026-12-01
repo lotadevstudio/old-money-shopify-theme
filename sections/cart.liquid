@@ -1,207 +1,145 @@
 
 {{ 'cart.css' | asset_url | stylesheet_tag }}
 
-<section class="main-cart" data-cart>
-  <div class="cart-container">
+<section
+  class="main-cart"
+  data-cart-page
+  data-free-shipping-enabled="{{ settings.cart_free_shipping_enabled }}"
+  data-free-shipping-goal="{{ settings.cart_free_shipping_goal | times: 100 }}"
+>
+  <div class="main-cart__container">
 
-    <header class="cart-header">
+    <header class="main-cart__header">
       <div>
-        <span class="cart-eyebrow">YOUR SELECTION</span>
-        <h1>Your cart</h1>
+        <h1>Shopping bag</h1>
+        <p>
+          <span data-cart-drawer-count>{{ cart.item_count }}</span>
+          items in your bag
+        </p>
       </div>
 
-      <span class="cart-count" data-cart-count>
-        {{ cart.item_count }} {% if cart.item_count == 1 %}item{% else %}items{% endif %}
-      </span>
+      <a
+        href="{{ routes.all_products_collection_url }}"
+        class="main-cart__continue-link"
+      >
+        Continue shopping
+      </a>
     </header>
 
-    <div class="cart-message" data-cart-message role="status" aria-live="polite"></div>
+    <p
+      class="cart-drawer__message"
+      data-cart-drawer-message
+      role="status"
+      aria-live="polite"
+      hidden
+    ></p>
 
-    {% if cart.item_count > 0 %}
-      <div class="cart-layout" data-cart-content>
+    <div class="main-cart__layout">
 
-        <form action="{{ routes.cart_url }}" method="post" class="cart-items" data-cart-form>
+      <!-- CART ITEMS -->
+      <div class="main-cart__items-wrapper">
 
-          <div class="cart-items__heading">
-            <span>Product</span>
-            <span>Total</span>
-          </div>
+        <div
+          class="cart-drawer__items"
+          data-cart-drawer-items
+        ></div>
 
-          {% for item in cart.items %}
-            <article
-              class="cart-item"
-              data-cart-item
-              data-cart-key="{{ item.key | escape }}"
-            >
-              <a href="{{ item.url }}" class="cart-item__image">
-                {% if item.image %}
-                  <img
-                    src="{{ item.image | image_url: width: 320 }}"
-                    alt="{{ item.image.alt | default: item.product.title | escape }}"
-                    width="160"
-                    height="200"
-                    loading="lazy"
-                  >
-                {% else %}
-                  {{ 'product-1' | placeholder_svg_tag }}
-                {% endif %}
-              </a>
+        <a
+          href="{{ routes.all_products_collection_url }}"
+          class="cart-drawer__continue-shopping"
+          data-cart-continue-shopping
+          hidden
+        >
+          Continue shopping
+        </a>
 
-              <div class="cart-item__details">
-                <div>
-                  <a href="{{ item.url }}" class="cart-item__title">
-                    {{ item.product.title | escape }}
-                  </a>
-
-                  {% unless item.product.has_only_default_variant %}
-                    <p class="cart-item__variant">
-                      {{ item.variant.title | escape }}
-                    </p>
-                  {% endunless %}
-
-                  {% if item.properties.size > 0 %}
-                    <div class="cart-item__properties">
-                      {% for property in item.properties %}
-                        {% assign property_first_char = property.first | slice: 0 %}
-                        {% unless property.last == blank or property_first_char == '_' %}
-                          <p>
-                            {{ property.first | escape }}:
-                            {{ property.last | escape }}
-                          </p>
-                        {% endunless %}
-                      {% endfor %}
-                    </div>
-                  {% endif %}
-                </div>
-
-                <div class="cart-item__controls">
-                  <div class="cart-quantity" aria-label="Quantity">
-                    <button
-                      type="button"
-                      data-cart-quantity-change="-1"
-                      aria-label="Decrease quantity of {{ item.product.title | escape }}"
-                    >−</button>
-
-                    <input
-                      type="number"
-                      name="updates[]"
-                      value="{{ item.quantity }}"
-                      min="0"
-                      step="1"
-                      inputmode="numeric"
-                      aria-label="Quantity of {{ item.product.title | escape }}"
-                      data-cart-quantity
-                    >
-
-                    <button
-                      type="button"
-                      data-cart-quantity-change="1"
-                      aria-label="Increase quantity of {{ item.product.title | escape }}"
-                    >+</button>
-                  </div>
-
-                  <button
-                    type="button"
-                    class="cart-item__remove"
-                    data-cart-remove
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-
-              <div class="cart-item__price">
-                <span data-cart-line-price>
-                  {{ item.final_line_price | money }}
-                </span>
-
-                {% if item.original_line_price > item.final_line_price %}
-                  <s>{{ item.original_line_price | money }}</s>
-                {% endif %}
-              </div>
-            </article>
-          {% endfor %}
-
-          <div class="cart-items__footer">
-            <a href="{{ routes.all_products_collection_url }}" class="cart-continue">
-              Continue shopping
-            </a>
-
-            <button type="submit" name="update" class="cart-update">
-              Update cart
-            </button>
-          </div>
-        </form>
-
-        <aside class="cart-summary" data-cart-summary>
-          <h2>Order summary</h2>
-
-          <div class="cart-summary__row">
-            <span>Subtotal</span>
-            <strong data-cart-subtotal>{{ cart.total_price | money }}</strong>
-          </div>
-
-          <p class="cart-summary__note">
-            Shipping and discounts calculated at checkout.
+        <!-- EMPTY CART -->
+        <div
+          class="cart-drawer__empty"
+          data-cart-drawer-empty
+          hidden
+        >
+          <p class="cart-drawer__empty-title">
+            Your bag is empty
           </p>
 
+          <p>Looks like you haven't added anything yet.</p>
+
+          <a href="{{ routes.all_products_collection_url }}">
+            Explore collection
+          </a>
+        </div>
+
+      </div>
+
+      <!-- ORDER SUMMARY -->
+      <aside
+        class="main-cart__summary"
+        data-cart-drawer-footer
+        {% if cart.item_count == 0 %}hidden{% endif %}
+      >
+        <h2>Order summary</h2>
+
+        <!-- FREE SHIPPING -->
+        <div
+          class="cart-drawer__shipping"
+          data-cart-shipping
+          hidden
+        >
+          <p
+            class="cart-drawer__shipping-message"
+            data-cart-shipping-message
+          ></p>
+
+          <div
+            class="cart-drawer__shipping-track"
+            role="progressbar"
+            aria-label="Free shipping progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            data-cart-shipping-track
+          >
+            <span
+              class="cart-drawer__shipping-progress"
+              data-cart-shipping-progress
+            ></span>
+          </div>
+        </div>
+
+        <div class="cart-drawer__subtotal">
+          <span>Subtotal</span>
+          <strong data-cart-drawer-subtotal>
+            {{ cart.total_price | money }}
+          </strong>
+        </div>
+
+        <p class="cart-drawer__note">
+          Shipping and taxes calculated at checkout.
+        </p>
+
+        <form action="{{ routes.cart_url }}" method="post">
           <button
             type="submit"
             name="checkout"
-            form="CartCheckoutForm"
-            class="cart-checkout"
+            class="cart-drawer__checkout"
           >
-            Proceed to checkout
-            <span aria-hidden="true">→</span>
+            Checkout
           </button>
+        </form>
 
-          <form id="CartCheckoutForm" action="{{ routes.cart_url }}" method="post">
-            <input type="hidden" name="checkout" value="1">
-          </form>
+        <p class="main-cart__secure-note">
+          Secure checkout
+        </p>
+      </aside>
 
-          <div class="cart-summary__footer">
-            <span>Secure checkout</span>
-            <span>Easy returns</span>
-          </div>
-        </aside>
-
-      </div>
-    {% else %}
-      <div class="cart-empty" data-cart-content>
-        <span class="cart-empty__eyebrow">NOTHING HERE YET</span>
-        <h2>Your cart is empty.</h2>
-        <p>Looks like you haven't found your essentials yet.</p>
-        <a href="{{ routes.all_products_collection_url }}" class="cart-empty__button">
-          Explore the collection
-        </a>
-      </div>
-    {% endif %}
-
-    <template data-cart-empty-template>
-      <div class="cart-empty">
-        <span class="cart-empty__eyebrow">NOTHING HERE YET</span>
-        <h2>Your cart is empty.</h2>
-        <p>Looks like you haven't found your essentials yet.</p>
-        <a href="{{ routes.all_products_collection_url }}" class="cart-empty__button">
-          Explore the collection
-        </a>
-      </div>
-    </template>
-
+    </div>
   </div>
 </section>
 
-<script type="application/json" data-cart-settings>
-  {
-    "currency": {{ cart.currency.iso_code | default: shop.currency | json }}
-  }
-</script>
-
-<script src="{{ 'cart.js' | asset_url }}" defer></script>
-
 {% schema %}
 {
-  "name": "Cart",
+  "name": "Main cart",
   "settings": []
 }
 {% endschema %}

@@ -1,0 +1,137 @@
+
+{{ 'cart-drawer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'cart.js' | asset_url }}" defer></script>
+
+<div
+  class="cart-drawer"
+  data-cart-drawer
+  data-free-shipping-enabled="{{ settings.cart_free_shipping_enabled }}"
+  data-free-shipping-goal="{{ settings.cart_free_shipping_goal | times: 100 }}"
+  hidden
+  aria-hidden="true"
+>
+  <button
+    class="cart-drawer__overlay"
+    type="button"
+    data-cart-drawer-close
+    aria-label="Close cart"
+    tabindex="-1"
+  ></button>
+
+  <section
+    class="cart-drawer__panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="CartDrawerTitle"
+    tabindex="-1"
+  >
+    <header class="cart-drawer__header">
+      <h2 id="CartDrawerTitle">
+        Your bag (<span data-cart-drawer-count>{{ cart.item_count }}</span>)
+      </h2>
+
+      <button
+        class="cart-drawer__close"
+        type="button"
+        data-cart-drawer-close
+        aria-label="Close cart"
+      >
+        &times;
+      </button>
+    </header>
+
+    <div class="cart-drawer__content">
+      <p
+        class="cart-drawer__message"
+        data-cart-drawer-message
+        role="status"
+        aria-live="polite"
+        hidden
+      ></p>
+
+      <div
+        class="cart-drawer__items"
+        data-cart-drawer-items
+      ></div>
+
+      <a
+        href="{{ routes.all_products_collection_url }}"
+        class="cart-drawer__continue-shopping"
+        data-cart-continue-shopping
+        hidden
+      >
+        Continue shopping
+      </a>
+
+      <div
+        class="cart-drawer__empty"
+        data-cart-drawer-empty
+        hidden
+      >
+        <p class="cart-drawer__empty-title">Your bag is empty</p>
+        <p>Looks like you haven't added anything yet.</p>
+        <a href="{{ routes.all_products_collection_url }}">
+          Continue shopping
+        </a>
+      </div>
+    </div>
+
+    <footer
+      class="cart-drawer__footer"
+      data-cart-drawer-footer
+      hidden
+    >
+      <div
+        class="cart-drawer__shipping"
+        data-cart-shipping
+        hidden
+      >
+        <p
+          class="cart-drawer__shipping-message"
+          data-cart-shipping-message
+        ></p>
+
+        <div
+          class="cart-drawer__shipping-track"
+          role="progressbar"
+          aria-label="Free shipping progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          data-cart-shipping-track
+        >
+          <span
+            class="cart-drawer__shipping-progress"
+            data-cart-shipping-progress
+          ></span>
+        </div>
+      </div>
+
+      <div class="cart-drawer__subtotal">
+        <span>Subtotal</span>
+        <strong data-cart-drawer-subtotal></strong>
+      </div>
+
+      <p class="cart-drawer__note">
+        Shipping and taxes calculated at checkout.
+      </p>
+
+      <form action="{{ routes.cart_url }}" method="post">
+        <button
+          type="submit"
+          name="checkout"
+          class="cart-drawer__checkout"
+        >
+          Checkout
+        </button>
+      </form>
+
+      <a
+        href="{{ routes.cart_url }}"
+        class="cart-drawer__view-cart"
+      >
+        View cart
+      </a>
+    </footer>
+  </section>
+</div>
