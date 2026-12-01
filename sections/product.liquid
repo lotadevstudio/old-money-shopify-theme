@@ -1,49 +1,429 @@
-{% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
-{% endcomment %}
+{{ 'product.css' | asset_url | stylesheet_tag }}
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
-</div>
+{% assign current_variant = product.selected_or_first_available_variant | default: product.variants.first %}
+{% assign breadcrumb_collection = product.collections.first %}
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
-  <p>{{ product.description }}</p>
-</div>
+<section class="main-product" data-product-section>
+  <div class="main-product__container">
 
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
+    <!-- PRODUCT GALLERY -->
+    <div class="product-gallery" data-product-gallery>
+      <div class="product-gallery__main">
+        {% if product.images.size > 0 %}
+          {% for image in product.images %}
+            <div
+              class="product-gallery__image-wrapper{% if forloop.first %} is-active{% endif %}"
+              data-gallery-image
+              data-image-id="{{ image.id }}"
+              {% unless forloop.first %}hidden{% endunless %}
+            >
+              <img
+                src="{{ image | image_url: width: 1600 }}"
+                alt="{{ image.alt | default: product.title | escape }}"
+                width="{{ image.width }}"
+                height="{{ image.height }}"
+                {% if forloop.first %}
+                  fetchpriority="high"
+                  loading="eager"
+                {% else %}
+                  loading="lazy"
+                {% endif %}
+              >
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="product-gallery__placeholder">
+            {{ 'product-1' | placeholder_svg_tag }}
+          </div>
+        {% endif %}
 
-    <select name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
-          {% endif %}
+        {% unless product.available %}
+          <span class="product-gallery__badge">Sold out</span>
+        {% endunless %}
+      </div>
+
+      {% if product.images.size > 1 %}
+        <div class="product-gallery__thumbnail-rail">
+          <div
+            class="product-gallery__thumbnails"
+            data-thumbnail-list
+            aria-label="Product images"
+          >
+            {% for image in product.images %}
+              <button
+                type="button"
+                class="product-gallery__thumbnail{% if forloop.first %} is-active{% endif %}"
+                data-gallery-thumbnail
+                data-image-id="{{ image.id }}"
+                aria-label="View product image {{ forloop.index }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+              >
+                <img
+                  src="{{ image | image_url: width: 220 }}"
+                  alt="{{ image.alt | default: product.title | escape }}"
+                  width="110"
+                  height="140"
+                  loading="lazy"
+                >
+              </button>
+            {% endfor %}
+          </div>
+
+          <div
+            class="product-gallery__progress"
+            data-gallery-progress
+            aria-hidden="true"
+          >
+            <span data-gallery-progress-bar></span>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- PRODUCT DETAILS -->
+    <div class="product-details">
+
+      <nav class="product-breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">Home</a>
+        <span aria-hidden="true">/</span>
+
+        {% if breadcrumb_collection %}
+          <a href="{{ breadcrumb_collection.url }}">
+            {{ breadcrumb_collection.title | escape }}
+          </a>
+        {% else %}
+          <a href="{{ routes.all_products_collection_url }}">Shop</a>
+        {% endif %}
+      </nav>
+
+      <div class="product-details__header">
+        {% if product.vendor != blank %}
+          <p class="product-details__vendor">
+            {{ product.vendor | escape }}
+          </p>
+        {% endif %}
+
+        <div class="product-details__title-row">
+          <h1 class="product-details__title">
+            {{ product.title | escape }}
+          </h1>
+
+          <div class="product-details__price">
+            <span data-product-price>
+              {{ current_variant.price | money }}
+            </span>
+
+            <s
+              class="product-details__compare-price"
+              data-compare-price
+              {% unless current_variant.compare_at_price > current_variant.price %}
+                hidden
+              {% endunless %}
+            >
+              {% if current_variant.compare_at_price > current_variant.price %}
+                {{ current_variant.compare_at_price | money }}
+              {% endif %}
+            </s>
+          </div>
+        </div>
+      </div>
+
+      {% form 'product', product, class: 'product-form', data-product-form: '' %}
+
+        <input
+          type="hidden"
+          name="id"
+          value="{{ current_variant.id }}"
+          data-variant-id
         >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
-      {% endfor %}
-    </select>
 
-    <input type="text" name="quantity" min="1" value="1">
+        <!-- VARIANT OPTIONS -->
+        {% unless product.has_only_default_variant %}
+          <div class="product-options">
+            {% for option in product.options_with_values %}
+              {% assign option_name_downcase = option.name | downcase %}
+              {% assign is_color_option = false %}
 
-    <input type="submit" value="Add to cart">
-    {{ form | payment_button }}
-  {% endform %}
-</div>
+              {% if option_name_downcase contains 'color' or option_name_downcase contains 'colour' %}
+                {% assign is_color_option = true %}
+              {% endif %}
+
+              <fieldset
+                class="product-option{% if is_color_option %} product-option--color{% endif %}"
+                data-option-index="{{ forloop.index0 }}"
+              >
+                <legend class="product-option__heading">
+                  <span>{{ option.name | escape }}</span>
+                  <span data-selected-option>
+                    {{ current_variant.options[forloop.index0] | escape }}
+                  </span>
+                </legend>
+
+                <div class="product-option__values{% if is_color_option %} product-option__values--colors{% endif %}">
+                  {% for value in option.values %}
+
+                    {% assign value_name = value.name | default: value %}
+                    {% assign swatch_color = value.swatch.color %}
+                    {% assign swatch_image = value.swatch.image %}
+                    {% assign color_key = value_name | downcase | strip %}
+                    {% assign fallback_color = blank %}
+
+                    {% comment %}
+                      Fallback colours are used only when Shopify
+                      has no colour or image assigned to this value.
+                    {% endcomment %}
+
+                    {% case color_key %}
+                      {% when 'black' %}
+                        {% assign fallback_color = '#171717' %}
+                      {% when 'white' %}
+                        {% assign fallback_color = '#FFFFFF' %}
+                      {% when 'cream' %}
+                        {% assign fallback_color = '#E9DFC9' %}
+                      {% when 'off-white', 'off white' %}
+                        {% assign fallback_color = '#F2F0E8' %}
+                      {% when 'ivory' %}
+                        {% assign fallback_color = '#FFFFF0' %}
+                      {% when 'charcoal' %}
+                        {% assign fallback_color = '#414141' %}
+                      {% when 'grey', 'gray' %}
+                        {% assign fallback_color = '#999999' %}
+                      {% when 'silver' %}
+                        {% assign fallback_color = '#C0C0C0' %}
+                      {% when 'beige' %}
+                        {% assign fallback_color = '#D8C5A5' %}
+                      {% when 'tan' %}
+                        {% assign fallback_color = '#D2B48C' %}
+                      {% when 'brown' %}
+                        {% assign fallback_color = '#76513B' %}
+                      {% when 'chocolate' %}
+                        {% assign fallback_color = '#4B2E24' %}
+                      {% when 'navy', 'navy blue' %}
+                        {% assign fallback_color = '#1D2B45' %}
+                      {% when 'blue' %}
+                        {% assign fallback_color = '#315A86' %}
+                      {% when 'light blue', 'sky blue' %}
+                        {% assign fallback_color = '#87CEEB' %}
+                      {% when 'royal blue' %}
+                        {% assign fallback_color = '#4169E1' %}
+                      {% when 'red' %}
+                        {% assign fallback_color = '#A33B35' %}
+                      {% when 'burgundy', 'wine' %}
+                        {% assign fallback_color = '#800020' %}
+                      {% when 'maroon' %}
+                        {% assign fallback_color = '#800000' %}
+                      {% when 'pink' %}
+                        {% assign fallback_color = '#E8A0B5' %}
+                      {% when 'green' %}
+                        {% assign fallback_color = '#228B22' %}
+                      {% when 'olive' %}
+                        {% assign fallback_color = '#69704B' %}
+                      {% when 'mint' %}
+                        {% assign fallback_color = '#98FFCC' %}
+                      {% when 'yellow' %}
+                        {% assign fallback_color = '#F5D547' %}
+                      {% when 'mustard' %}
+                        {% assign fallback_color = '#D4A017' %}
+                      {% when 'orange' %}
+                        {% assign fallback_color = '#E58A35' %}
+                      {% when 'purple' %}
+                        {% assign fallback_color = '#800080' %}
+                      {% when 'lavender' %}
+                        {% assign fallback_color = '#B7A6D9' %}
+                      {% when 'teal' %}
+                        {% assign fallback_color = '#008080' %}
+                      {% when 'khaki' %}
+                        {% assign fallback_color = '#C3B091' %}
+                      {% when 'rust' %}
+                        {% assign fallback_color = '#B7410E' %}
+                      {% when 'gold' %}
+                        {% assign fallback_color = '#D4AF37' %}
+                    {% endcase %}
+
+                    <label class="product-option__value{% if is_color_option %} product-option__value--color{% endif %}">
+                      <input
+                        type="radio"
+                        name="options[{{ option.name | escape }}]"
+                        value="{{ value_name | escape }}"
+                        data-option-value
+                        {% if current_variant.options[forloop.parentloop.index0] == value_name %}
+                          checked
+                        {% endif %}
+                      >
+
+                      {% if is_color_option %}
+                        <span
+                          class="product-option__swatch"
+                          title="{{ value_name | escape }}"
+                          aria-label="{{ value_name | escape }}"
+                          {% if swatch_image != blank %}
+                            style="background-image: url('{{ swatch_image | image_url: width: 100 }}'); background-size: cover; background-position: center;"
+                          {% elsif swatch_color != blank %}
+                            style="background-color: {{ swatch_color }};"
+                          {% elsif fallback_color != blank %}
+                            style="background-color: {{ fallback_color }};"
+                          {% endif %}
+                        ></span>
+                      {% else %}
+                        <span>{{ value_name | escape }}</span>
+                      {% endif %}
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            {% endfor %}
+          </div>
+        {% endunless %}
+
+        <!-- AVAILABILITY -->
+        <p
+          class="product-form__availability"
+          data-availability
+          aria-live="polite"
+        >
+          {% if current_variant.available %}
+            In stock
+          {% else %}
+            Sold out
+          {% endif %}
+        </p>
+
+        <!-- QUANTITY -->
+        <div class="product-form__quantity">
+          <label for="ProductQuantity-{{ section.id }}">Quantity</label>
+
+          <div class="quantity-control">
+            <button
+              type="button"
+              data-quantity-decrease
+              aria-label="Decrease quantity"
+            >−</button>
+
+            <input
+              id="ProductQuantity-{{ section.id }}"
+              type="number"
+              name="quantity"
+              value="1"
+              min="1"
+              step="1"
+              data-quantity
+            >
+
+            <button
+              type="button"
+              data-quantity-increase
+              aria-label="Increase quantity"
+            >+</button>
+          </div>
+        </div>
+
+        <!-- ADD TO CART -->
+        <button
+          type="submit"
+          name="add"
+          class="product-form__submit"
+          data-add-to-cart
+          {% unless current_variant.available %}
+            disabled
+          {% endunless %}
+        >
+          <span data-add-to-cart-text>
+            {% if current_variant.available %}
+              Add to cart
+            {% else %}
+              Sold out
+            {% endif %}
+          </span>
+        </button>
+
+        {% if product.available %}
+          <div class="product-form__payment">
+            {{ form | payment_button }}
+          </div>
+        {% endif %}
+
+      {% endform %}
+    </div>
+  </div>
+
+  <!-- PRODUCT DATA: MUST REMAIN INSIDE PRODUCT SECTION -->
+  <script type="application/json" data-product-variants>
+    {{ product.variants | json }}
+  </script>
+
+  <script type="application/json" data-product-settings>
+    {
+      "moneyFormat": {{ shop.money_format | json }},
+      "currency": {{ cart.currency.iso_code | default: shop.currency | json }}
+    }
+  </script>
+</section>
+
+<!-- PRODUCT INFORMATION -->
+<section class="product-information">
+  <div class="product-information__container">
+
+    <div class="product-information__heading">
+      <span>MORE TO KNOW</span>
+      <h2>Product information</h2>
+    </div>
+
+    <div class="product-accordions">
+      {% if product.description != blank %}
+        <details class="product-accordion" open>
+          <summary>
+            <span>Product description</span>
+            <span class="product-accordion__icon" aria-hidden="true"></span>
+          </summary>
+
+          <div class="product-accordion__content rte">
+            {{ product.description }}
+          </div>
+        </details>
+      {% endif %}
+
+      {% if shop.shipping_policy.body != blank %}
+        <details class="product-accordion">
+          <summary>
+            <span>Shipping information</span>
+            <span class="product-accordion__icon" aria-hidden="true"></span>
+          </summary>
+
+          <div class="product-accordion__content rte">
+            {{ shop.shipping_policy.body }}
+          </div>
+        </details>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- RELATED PRODUCTS -->
+<section
+  class="product-recommendations"
+  data-product-recommendations
+  data-product-id="{{ product.id }}"
+>
+  <div class="product-recommendations__container">
+    <div class="product-recommendations__heading">
+      <span>MORE TO EXPLORE</span>
+      <h2>Recommended for you</h2>
+    </div>
+
+    <div class="product-recommendations__grid" data-recommendations-grid>
+      <p class="product-recommendations__loading">
+        Finding products for you...
+      </p>
+    </div>
+  </div>
+</section>
+
+<script src="{{ 'product.js' | asset_url }}" defer></script>
 
 {% schema %}
 {
-  "name": "t:general.product",
+  "name": "Main product",
   "settings": [],
   "disabled_on": {
     "groups": ["header", "footer"]
