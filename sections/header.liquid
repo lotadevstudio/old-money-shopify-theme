@@ -57,9 +57,16 @@
       {% endif %}
 
       {% if section.settings.show_search %}
-        <a href="{{ routes.search_url }}" aria-label="Search">
-          {{ 'icon-search.svg' | inline_asset_content }}
-        </a>
+        <button
+          class="header__search-trigger"
+          type="button"
+          aria-label="Search"
+          aria-haspopup="dialog"
+          aria-controls="SearchModal"
+          data-search-open
+        >
+        {{ 'icon-search.svg' | inline_asset_content }}
+        </button>
       {% endif %}
 
       {% if section.settings.show_cart %}
@@ -92,13 +99,16 @@
         </button>
 
         {% if section.settings.show_search %}
-          <a
-            href="{{ routes.search_url }}"
+          <button
+            class="header__search-trigger header__mobile-search"
+            type="button"
             aria-label="Search"
-            class="header__mobile-search"
+            aria-haspopup="dialog"
+            aria-controls="SearchModal"
+            data-search-open
           >
             {{ 'icon-search.svg' | inline_asset_content }}
-          </a>
+          </button>
         {% endif %}
 
       </div>
@@ -149,6 +159,10 @@
   </nav>
 
 </header>
+
+{% if section.settings.show_search %}
+  {% render 'search-modal' %}
+{% endif %}
 
 {% schema %}
 {

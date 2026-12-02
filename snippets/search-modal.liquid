@@ -1,0 +1,101 @@
+{{ 'search-modal.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'search-modal.js' | asset_url }}" defer></script>
+
+<dialog
+  class="search-modal"
+  data-search-modal
+  data-predictive-search-url="{{ routes.predictive_search_url }}.json"
+  aria-labelledby="SearchModalTitle"
+>
+  <div class="search-modal__inner">
+
+    <div class="search-modal__header">
+      <div>
+        <p class="search-modal__eyebrow">BASIC TEE'S</p>
+        <h2 id="SearchModalTitle">Find your essentials.</h2>
+      </div>
+
+      <button
+        class="search-modal__close"
+        type="button"
+        data-search-close
+        aria-label="Close search"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <form
+      class="search-modal__form"
+      action="{{ routes.search_url }}"
+      method="get"
+      role="search"
+      data-search-form
+    >
+      <input type="hidden" name="type" value="product">
+
+      <label class="visually-hidden" for="SearchModalInput">
+        Search products
+      </label>
+
+      <span class="search-modal__input-icon" aria-hidden="true">
+        {{ 'icon-search.svg' | inline_asset_content }}
+      </span>
+
+      <input
+        id="SearchModalInput"
+        class="search-modal__input"
+        type="search"
+        name="q"
+        placeholder="Search for tees, polos..."
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+        aria-controls="SearchModalResults"
+        aria-expanded="false"
+        data-search-input
+      >
+
+      <button
+        class="search-modal__clear"
+        type="button"
+        data-search-clear
+        aria-label="Clear search"
+        hidden
+      >
+        &times;
+      </button>
+
+      <button type="submit" class="search-modal__submit">
+        Search
+      </button>
+    </form>
+
+    <div
+      class="search-modal__results"
+      id="SearchModalResults"
+      data-search-results
+      aria-live="polite"
+      aria-busy="false"
+    >
+      <div class="search-modal__initial" data-search-initial>
+        <span class="search-modal__initial-icon">
+          {{ 'icon-search.svg' | inline_asset_content }}
+        </span>
+        <p>What are you looking for?</p>
+        <span>Discover the pieces you'll wear on repeat.</span>
+      </div>
+    </div>
+
+    <a
+      class="search-modal__view-all"
+      data-search-view-all
+      href="{{ routes.search_url }}"
+      hidden
+    >
+      View all results
+      <span aria-hidden="true">→</span>
+    </a>
+
+  </div>
+</dialog>

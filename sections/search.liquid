@@ -1,70 +1,114 @@
-{% comment %}
-  This section is used in the search template to render search results for
-  products, articles, and pages.
+{{ 'product-card.css' | asset_url | stylesheet_tag }}
+{{ 'search.css' | asset_url | stylesheet_tag }}
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/search
-{% endcomment %}
+<section class="main-search">
 
-<h1>{{ 'search.title' | t }}</h1>
+  <div class="main-search__header">
 
-<form action="{{ routes.search_url }}" method="get" role="search">
-  <input
-    type="search"
-    size="50"
-    name="q"
-    value="{{ search.terms | escape }}"
-    placeholder="{{ 'search.placeholder' | t }}"
-  >
-  <button type="submit">{{ 'search.submit' | t }}</button>
-</form>
+    <h1 class="main-search__title">
+      {% if search.performed %}
+        Search results
+      {% else %}
+        Search
+      {% endif %}
+    </h1>
 
-{% if search.performed %}
-  {% if search.results_count == 0 %}
-    <p>{{ 'search.no_results_html' | t: terms: search.terms }}</p>
-  {% else %}
-    <p>{{ 'search.results_for_html' | t: terms: search.terms, count: search.results_count }}</p>
+    <p class="main-search__description">
+      Find your everyday essentials.
+    </p>
 
-    <div class="search-results">
-      {% paginate search.results by 20 %}
-        {% # Search result items may be an article, a page, or a product. %}
-        {% for result in search.results %}
-          <div class="search-result">
-            {% assign featured_image = result.featured_image | default: result.image %}
-            {% if featured_image %}
-              {% render 'image', class: 'search-result__image', image: featured_image, url: result.url, width: 400 %}
+    <form
+      class="main-search__form"
+      action="{{ routes.search_url }}"
+      method="get"
+      role="search"
+    >
+      <input type="hidden" name="type" value="product">
+
+      <label class="visually-hidden" for="SearchPageInput">
+        Search products
+      </label>
+
+      <input
+        id="SearchPageInput"
+        class="main-search__input"
+        type="search"
+        name="q"
+        value="{{ search.terms | escape }}"
+        placeholder="Search products..."
+        autocomplete="off"
+        required
+      >
+
+      <button class="main-search__submit" type="submit">
+        Search
+      </button>
+    </form>
+
+  </div>
+
+  {% if search.performed %}
+
+    {% if search.results_count > 0 %}
+
+      {% paginate search.results by 16 %}
+
+        <div class="main-search__results-heading">
+          <p>
+            {{ search.results_count }}
+            {% if search.results_count == 1 %}
+              result
+            {% else %}
+              results
             {% endif %}
-            <div class="search-result__content">
-              <p>
-                {{ result.title | link_to: result.url }}
-                {% if result.price %}
-                  {{ result.price | money_with_currency }}
-                {% endif %}
-              </p>
-            </div>
-          </div>
-        {% endfor %}
+            for "{{ search.terms | escape }}"
+          </p>
+        </div>
 
-        {{ paginate | default_pagination }}
+        <div class="main-search__grid">
+
+          {% for result in search.results %}
+            {% render 'product-card', product: result %}
+          {% endfor %}
+
+        </div>
+
+        {% if paginate.pages > 1 %}
+          <nav class="main-search__pagination" aria-label="Search results pages">
+            {{ paginate | default_pagination }}
+          </nav>
+        {% endif %}
+
       {% endpaginate %}
-    </div>
-  {% endif %}
-{% endif %}
 
-{% stylesheet %}
-  .search-results {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  }
-  .search-results .prev,
-  .search-results .page,
-  .search-results .next {
-    grid-column: 1 / -1;
-  }
-{% endstylesheet %}
+    {% else %}
+
+      <div class="main-search__empty">
+        <h2>No products found</h2>
+
+        <p>
+          We couldn't find anything matching
+          "{{ search.terms | escape }}".
+          Try another search or explore our collection.
+        </p>
+
+        <a
+          class="main-search__shop-link"
+          href="{{ routes.all_products_collection_url }}"
+        >
+          Explore all products
+        </a>
+      </div>
+
+    {% endif %}
+
+  {% endif %}
+
+</section>
 
 {% schema %}
 {
-  "name": "t:general.search",
+  "name": "Search",
   "settings": []
 }
 {% endschema %}
