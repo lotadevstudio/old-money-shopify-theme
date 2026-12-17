@@ -1,3 +1,4 @@
+
 {% assign category_image = collection.image %}
 {% assign category_title = collection.title %}
 {% assign category_alt = category_image.alt | default: category_title %}
@@ -16,8 +17,9 @@
         | image_tag:
           class: 'category-card__image',
           widths: '300, 450, 600, 800, 1000',
-          sizes: '(min-width: 750px) 25vw, 75vw',
+          sizes: '(min-width: 1200px) 25vw, (min-width: 750px) 33vw, 50vw',
           loading: 'lazy',
+          decoding: 'async',
           alt: category_alt
       }}
     {% else %}

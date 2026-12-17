@@ -2,18 +2,17 @@
 {{ 'collection.css' | asset_url | stylesheet_tag }}
 {{ 'product-card.css' | asset_url | stylesheet_tag }}
 
-<section class="main-collection full-width">
+<section class="main-collection full-width" aria-labelledby="CollectionHeading">
 
   {% comment %} Collection introduction {% endcomment %}
   <header class="collection-intro">
 
     <div class="collection-intro__main">
-
       <span class="collection-intro__eyebrow">
         THE COLLECTION
       </span>
 
-      <h1 class="collection-intro__title">
+      <h1 class="collection-intro__title" id="CollectionHeading">
         {{ collection.title | escape }}
       </h1>
 
@@ -22,7 +21,6 @@
           {{ collection.description }}
         </div>
       {% endif %}
-
     </div>
 
     <p class="collection-intro__count">
@@ -41,10 +39,17 @@
 
     {% paginate collection.products by 16 %}
 
+      {% assign range_start = paginate.current_offset | plus: 1 %}
+      {% assign range_end = paginate.current_offset | plus: paginate.items %}
+
       <div class="collection-toolbar">
 
         <p class="collection-toolbar__count">
-          Showing {{ paginate.items }} of {{ collection.products_count }} products
+          {% if paginate.items > 0 %}
+            Showing {{ range_start }}–{{ range_end }} of {{ collection.products_count }} products
+          {% else %}
+            No products to display
+          {% endif %}
         </p>
 
         <form
@@ -60,7 +65,9 @@
             {% for option in collection.sort_options %}
               <option
                 value="{{ option.value | escape }}"
-                {% if option.value == collection.sort_by %}selected{% endif %}
+                {% if option.value == collection.sort_by %}
+                  selected
+                {% endif %}
               >
                 {{ option.name | escape }}
               </option>

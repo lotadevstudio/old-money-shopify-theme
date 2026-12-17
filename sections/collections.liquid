@@ -2,22 +2,73 @@
 {{ 'collections.css' | asset_url | stylesheet_tag }}
 
 <section class="collections-section full-width">
+
+  {% comment %} Collections introduction {% endcomment %}
+  <header class="collections-header">
+    <div class="collections-header__container">
+
+      <span class="collections-header__eyebrow">
+        DISCOVER
+      </span>
+
+      <div class="collections-header__content">
+        <div class="collections-header__main">
+          <h1 class="collections-header__heading">
+            {{ section.settings.heading | escape }}
+          </h1>
+
+          {% if section.settings.description != blank %}
+            <div class="collections-header__description">
+              {{ section.settings.description }}
+            </div>
+          {% endif %}
+        </div>
+
+        <p class="collections-header__count">
+          {{ collections.size }}
+          {% if collections.size == 1 %}
+            collection
+          {% else %}
+            collections
+          {% endif %}
+        </p>
+      </div>
+
+    </div>
+  </header>
+
+  {% comment %} Collections grid {% endcomment %}
   <div
     class="collections"
     style="--collections-gap: {{ section.settings.grid_gap }}px"
   >
     {% for collection in collections %}
-      {% render 'category-card',
-        collection: collection
-      %}
+      {% render 'category-card', collection: collection %}
+    {% else %}
+      <p class="collections-empty">
+        No collections are available yet.
+      </p>
     {% endfor %}
   </div>
+
 </section>
 
 {% schema %}
 {
   "name": "Collections grid",
   "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Explore our collections"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Discover thoughtfully selected essentials for everyday living.</p>"
+    },
     {
       "type": "range",
       "id": "grid_gap",
@@ -26,7 +77,7 @@
       "max": 32,
       "step": 2,
       "unit": "px",
-      "default": 16
+      "default": 18
     }
   ],
   "presets": [
