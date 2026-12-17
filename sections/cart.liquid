@@ -6,12 +6,16 @@
   data-cart-page
   data-free-shipping-enabled="{{ settings.cart_free_shipping_enabled }}"
   data-free-shipping-goal="{{ settings.cart_free_shipping_goal | times: 100 }}"
+  style="
+    --cart-content-width: {{ section.settings.content_width }}px;
+    --cart-summary-width: {{ section.settings.summary_width }}px;
+  "
 >
   <div class="main-cart__container">
 
     <header class="main-cart__header">
       <div>
-        <h1>Shopping bag</h1>
+        <h1>{{ section.settings.heading }}</h1>
         <p>
           <span data-cart-drawer-count>{{ cart.item_count }}</span>
           items in your bag
@@ -22,7 +26,7 @@
         href="{{ routes.all_products_collection_url }}"
         class="main-cart__continue-link"
       >
-        Continue shopping
+        {{ section.settings.continue_label }}
       </a>
     </header>
 
@@ -50,7 +54,7 @@
           data-cart-continue-shopping
           hidden
         >
-          Continue shopping
+          {{ section.settings.continue_label }}
         </a>
 
         <!-- EMPTY CART -->
@@ -60,13 +64,13 @@
           hidden
         >
           <p class="cart-drawer__empty-title">
-            Your bag is empty
+            {{ section.settings.empty_heading }}
           </p>
 
-          <p>Looks like you haven't added anything yet.</p>
+          <p>{{ section.settings.empty_description }}</p>
 
           <a href="{{ routes.all_products_collection_url }}">
-            Explore collection
+            {{ section.settings.empty_button_label }}
           </a>
         </div>
 
@@ -78,7 +82,7 @@
         data-cart-drawer-footer
         {% if cart.item_count == 0 %}hidden{% endif %}
       >
-        <h2>Order summary</h2>
+        <h2>{{ section.settings.summary_heading }}</h2>
 
         <!-- FREE SHIPPING -->
         <div
@@ -115,7 +119,7 @@
         </div>
 
         <p class="cart-drawer__note">
-          Shipping and taxes calculated at checkout.
+          {{ section.settings.checkout_note }}
         </p>
 
         <form action="{{ routes.cart_url }}" method="post">
@@ -124,12 +128,12 @@
             name="checkout"
             class="cart-drawer__checkout"
           >
-            Checkout
+            {{ section.settings.checkout_label }}
           </button>
         </form>
 
         <p class="main-cart__secure-note">
-          Secure checkout
+          {{ section.settings.secure_note }}
         </p>
       </aside>
 
@@ -140,6 +144,102 @@
 {% schema %}
 {
   "name": "Main cart",
-  "settings": []
+  "settings": [
+    {
+      "type": "header",
+      "content": "Cart content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Page heading",
+      "default": "Shopping bag"
+    },
+    {
+      "type": "text",
+      "id": "continue_label",
+      "label": "Continue shopping label",
+      "default": "Continue shopping"
+    },
+    {
+      "type": "header",
+      "content": "Empty cart"
+    },
+    {
+      "type": "text",
+      "id": "empty_heading",
+      "label": "Empty cart heading",
+      "default": "Your bag is empty"
+    },
+    {
+      "type": "text",
+      "id": "empty_description",
+      "label": "Empty cart description",
+      "default": "Looks like you haven't added anything yet."
+    },
+    {
+      "type": "text",
+      "id": "empty_button_label",
+      "label": "Empty cart button",
+      "default": "Explore collection"
+    },
+    {
+      "type": "header",
+      "content": "Order summary"
+    },
+    {
+      "type": "text",
+      "id": "summary_heading",
+      "label": "Summary heading",
+      "default": "Order summary"
+    },
+    {
+      "type": "text",
+      "id": "checkout_note",
+      "label": "Checkout note",
+      "default": "Shipping and taxes calculated at checkout."
+    },
+    {
+      "type": "text",
+      "id": "checkout_label",
+      "label": "Checkout button label",
+      "default": "Checkout"
+    },
+    {
+      "type": "text",
+      "id": "secure_note",
+      "label": "Secure checkout note",
+      "default": "Secure checkout"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Content width",
+      "min": 1000,
+      "max": 1440,
+      "step": 20,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "summary_width",
+      "label": "Order summary width",
+      "min": 280,
+      "max": 420,
+      "step": 20,
+      "unit": "px",
+      "default": 340
+    }
+  ],
+  "presets": [
+    {
+      "name": "Main cart"
+    }
+  ]
 }
 {% endschema %}

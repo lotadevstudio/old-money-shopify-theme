@@ -239,3 +239,36 @@
 .main-cart .cart-drawer__empty[hidden] {
   display: none !important;
 }
+
+.main-cart__container {
+  width: 100%;
+  max-width: var(--cart-content-width, 1200px);
+  margin: 0 auto;
+}
+
+.main-cart__layout {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(280px, var(--cart-summary-width, 340px));
+  align-items: start;
+  gap: 64px;
+}
+
+/* =====================================
+   ACCESSIBILITY & INTERACTIONS
+===================================== */
+
+.main-cart a:focus-visible,
+.main-cart button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.main-cart .cart-drawer__shipping-track {
+  overflow: hidden;
+}
+
+.main-cart [hidden] {
+  display: none !important;
+}

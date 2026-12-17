@@ -1,38 +1,48 @@
+/* =====================================
+   SEARCH PAGE
+===================================== */
+
 .main-search {
-  padding: 80px 5% 100px;
+  padding: 52px 5% 70px;
+  background: #faf9f7;
 }
+
+/* =====================================
+   HEADER
+===================================== */
 
 .main-search__header {
   max-width: 700px;
-  margin: 0 auto 52px;
+  margin: 0 auto 40px;
   text-align: center;
 }
 
 .main-search__title {
-  margin: 0 0 12px;
-  font-size: clamp(30px, 4vw, 48px);
+  margin: 0 0 10px;
+  font-size: clamp(30px, 4vw, 46px);
   font-weight: 500;
   letter-spacing: -0.035em;
+  line-height: 1.15;
 }
 
 .main-search__description {
   margin: 0;
   color: #777;
   font-size: 14px;
+  line-height: 1.7;
 }
 
-/* Search form */
+/* =====================================
+   SEARCH FORM
+===================================== */
 
 .main-search__form {
   position: relative;
   display: flex;
   max-width: 520px;
-  margin: 28px auto 0;
+  margin: 24px auto 0;
   border-bottom: 1px solid #d5d5d5;
-  transition: border-color 200ms ease;
 }
-
-/* Animated underline */
 
 .main-search__form::after {
   position: absolute;
@@ -91,14 +101,13 @@
   opacity: 0.55;
 }
 
-/* Results */
+/* =====================================
+   RESULTS
+===================================== */
 
 .main-search__results-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 24px;
-  padding-bottom: 15px;
+  margin-bottom: 22px;
+  padding-bottom: 14px;
   border-bottom: 1px solid #ededed;
   color: #777;
   font-size: 13px;
@@ -108,30 +117,36 @@
   margin: 0;
 }
 
-/* Product grid */
+/* =====================================
+   PRODUCT GRID
+===================================== */
 
 .main-search__grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--search-columns, 4), minmax(0, 1fr));
   column-gap: 20px;
-  row-gap: 40px;
+  row-gap: 36px;
 }
 
-/* Empty state */
+/* =====================================
+   EMPTY STATE
+===================================== */
 
 .main-search__empty {
-  padding: 50px 20px;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 36px 20px 44px;
   text-align: center;
 }
 
 .main-search__empty h2 {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-size: 22px;
   font-weight: 500;
 }
 
 .main-search__empty p {
-  margin: 0 0 24px;
+  margin: 0 0 22px;
   color: #777;
   font-size: 14px;
   line-height: 1.7;
@@ -151,13 +166,15 @@
   opacity: 0.55;
 }
 
-/* Pagination */
+/* =====================================
+   PAGINATION
+===================================== */
 
 .main-search__pagination {
   display: flex;
   justify-content: center;
   gap: 18px;
-  margin-top: 60px;
+  margin-top: 48px;
   font-size: 14px;
 }
 
@@ -175,7 +192,20 @@
   font-weight: 600;
 }
 
-/* Responsive */
+/* =====================================
+   ACCESSIBILITY
+===================================== */
+
+.main-search__submit:focus-visible,
+.main-search__shop-link:focus-visible,
+.main-search__pagination a:focus-visible {
+  outline: 2px solid #171717;
+  outline-offset: 4px;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
 
 @media (max-width: 990px) {
   .main-search__grid {
@@ -186,16 +216,24 @@
 
 @media (max-width: 749px) {
   .main-search {
-    padding: 55px 20px 70px;
+    padding: 40px 20px 55px;
   }
 
   .main-search__header {
-    margin-bottom: 38px;
+    margin-bottom: 32px;
+  }
+
+  .main-search__title {
+    font-size: clamp(28px, 7vw, 38px);
+  }
+
+  .main-search__form {
+    margin-top: 22px;
   }
 
   .main-search__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 30px 12px;
+    gap: 28px 12px;
   }
 
   .main-search__results-heading {
@@ -204,12 +242,17 @@
   }
 
   .main-search__pagination {
-    margin-top: 42px;
+    margin-top: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-search {
+    padding: 34px 18px 48px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .main-search__form,
   .main-search__form::after,
   .main-search__submit,
   .main-search__shop-link,

@@ -1,21 +1,26 @@
+
 {{ 'product-card.css' | asset_url | stylesheet_tag }}
 {{ 'search.css' | asset_url | stylesheet_tag }}
 
-<section class="main-search">
-
+<section
+  class="main-search"
+  style="--search-columns: {{ section.settings.columns_desktop }};"
+>
   <div class="main-search__header">
 
     <h1 class="main-search__title">
       {% if search.performed %}
-        Search results
+        {{ section.settings.results_heading | escape }}
       {% else %}
-        Search
+        {{ section.settings.heading | escape }}
       {% endif %}
     </h1>
 
-    <p class="main-search__description">
-      Find your everyday essentials.
-    </p>
+    {% if section.settings.description != blank %}
+      <p class="main-search__description">
+        {{ section.settings.description | escape }}
+      </p>
+    {% endif %}
 
     <form
       class="main-search__form"
@@ -35,13 +40,14 @@
         type="search"
         name="q"
         value="{{ search.terms | escape }}"
-        placeholder="Search products..."
+        placeholder="{{ section.settings.search_placeholder | escape }}"
         autocomplete="off"
+        aria-label="Search products"
         required
       >
 
       <button class="main-search__submit" type="submit">
-        Search
+        {{ section.settings.search_button_label | escape }}
       </button>
     </form>
 
@@ -51,9 +57,13 @@
 
     {% if search.results_count > 0 %}
 
-      {% paginate search.results by 16 %}
+      {% paginate search.results by section.settings.products_per_page %}
 
-        <div class="main-search__results-heading">
+        <div
+          class="main-search__results-heading"
+          role="status"
+          aria-live="polite"
+        >
           <p>
             {{ search.results_count }}
             {% if search.results_count == 1 %}
@@ -74,7 +84,10 @@
         </div>
 
         {% if paginate.pages > 1 %}
-          <nav class="main-search__pagination" aria-label="Search results pages">
+          <nav
+            class="main-search__pagination"
+            aria-label="Search results pages"
+          >
             {{ paginate | default_pagination }}
           </nav>
         {% endif %}
@@ -84,19 +97,18 @@
     {% else %}
 
       <div class="main-search__empty">
-        <h2>No products found</h2>
+        <h2>{{ section.settings.empty_heading | escape }}</h2>
 
         <p>
-          We couldn't find anything matching
+          {{ section.settings.empty_description | escape }}
           "{{ search.terms | escape }}".
-          Try another search or explore our collection.
         </p>
 
         <a
           class="main-search__shop-link"
           href="{{ routes.all_products_collection_url }}"
         >
-          Explore all products
+          {{ section.settings.empty_button_label | escape }}
         </a>
       </div>
 
@@ -109,6 +121,89 @@
 {% schema %}
 {
   "name": "Search",
-  "settings": []
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Page heading",
+      "default": "Search"
+    },
+    {
+      "type": "text",
+      "id": "results_heading",
+      "label": "Results heading",
+      "default": "Search results"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description",
+      "default": "Find your everyday essentials."
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search field placeholder",
+      "default": "Search products..."
+    },
+    {
+      "type": "text",
+      "id": "search_button_label",
+      "label": "Search button label",
+      "default": "Search"
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 8,
+      "max": 24,
+      "step": 4,
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Desktop columns",
+      "options": [
+        {
+          "value": "2",
+          "label": "2 columns"
+        },
+        {
+          "value": "3",
+          "label": "3 columns"
+        },
+        {
+          "value": "4",
+          "label": "4 columns"
+        }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "text",
+      "id": "empty_heading",
+      "label": "No results heading",
+      "default": "No products found"
+    },
+    {
+      "type": "text",
+      "id": "empty_description",
+      "label": "No results message",
+      "default": "We couldn't find anything matching"
+    },
+    {
+      "type": "text",
+      "id": "empty_button_label",
+      "label": "No results button label",
+      "default": "Explore all products"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Search"
+    }
+  ]
 }
 {% endschema %}
