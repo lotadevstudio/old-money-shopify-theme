@@ -10,17 +10,36 @@
       assign announcement_count = announcement_count | plus: 1
     endif
   endfor
+
+  assign announcement_background = settings.background_color
+  assign announcement_foreground = settings.foreground_color
+  assign announcement_accent = settings.accent_color
+
+  unless section.settings.use_theme_colors
+    assign announcement_background = section.settings.background_color
+    assign announcement_foreground = section.settings.text_color
+  endunless
+
+  unless section.settings.use_theme_accent
+    assign announcement_accent = section.settings.accent_color
+  endunless
 %}
 
 {% if announcement_count > 0 %}
   <div
-    class="announcement-bar {% if announcement_count > 1 %}has-controls{% endif %}"
+    class="announcement-bar full-width{% if announcement_count > 1 %} has-controls{% endif %}"
     id="AnnouncementBar-{{ section.id }}"
     data-announcement-bar
     data-rotation-interval="{{ section.settings.rotation_interval }}"
     data-animate="{{ section.settings.enable_animation }}"
+    style="
+      --announcement-background: {{ announcement_background }};
+      --announcement-foreground: {{ announcement_foreground }};
+      --announcement-accent: {{ announcement_accent }};
+    "
+    role="region"
+    aria-label="Store announcements"
   >
-
     <div class="announcement-bar__content">
 
       {% if announcement_count > 1 %}
@@ -30,7 +49,7 @@
           data-announcement-prev
           aria-label="Previous announcement"
         >
-          &#8249;
+          <span class="announcement-bar__chevron" aria-hidden="true"></span>
         </button>
       {% endif %}
 
@@ -44,7 +63,7 @@
         {% for block in section.blocks %}
           {% if block.settings.text != blank %}
             <div
-              class="announcement-bar__message {% if first_message %}is-active{% endif %}"
+              class="announcement-bar__message{% if first_message %} is-active{% endif %}"
               aria-hidden="{% if first_message %}false{% else %}true{% endif %}"
               {{ block.shopify_attributes }}
             >
@@ -69,7 +88,7 @@
           data-announcement-next
           aria-label="Next announcement"
         >
-          &#8250;
+          <span class="announcement-bar__chevron" aria-hidden="true"></span>
         </button>
       {% endif %}
 
@@ -84,6 +103,41 @@
   "class": "announcement-bar-section",
   "limit": 1,
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "use_theme_colors",
+      "label": "Use theme colors",
+      "info": "Uses the background and foreground colors from your global theme settings.",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_accent",
+      "label": "Use theme accent color",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#A48660"
+    },
+    {
+      "type": "header",
+      "content": "Announcement behavior"
+    },
     {
       "type": "range",
       "id": "rotation_interval",
@@ -123,7 +177,15 @@
   ],
   "presets": [
     {
-      "name": "Announcement bar"
+      "name": "Announcement bar",
+      "blocks": [
+        {
+          "type": "announcement",
+          "settings": {
+            "text": "Free shipping on orders over $50"
+          }
+        }
+      ]
     }
   ]
 }

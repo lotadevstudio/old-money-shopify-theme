@@ -2,90 +2,251 @@
 {{ 'header.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'header.js' | asset_url }}" defer></script>
 
+{% liquid
+  assign is_homepage = false
+  if request.page_type == 'index'
+    assign is_homepage = true
+  endif
+
+  assign header_overlay_color = settings.foreground_color
+  unless section.settings.use_theme_overlay_color
+    assign header_overlay_color = section.settings.overlay_text_color
+  endunless
+
+  assign header_sticky_background = settings.background_color
+  assign header_sticky_foreground = settings.foreground_color
+
+  unless section.settings.use_theme_sticky_colors
+    assign header_sticky_background = section.settings.sticky_background_color
+    assign header_sticky_foreground = section.settings.sticky_text_color
+  endunless
+
+  assign header_accent_color = settings.accent_color
+  unless section.settings.use_theme_accent_color
+    assign header_accent_color = section.settings.custom_accent_color
+  endunless
+
+  assign icon_order = section.settings.icon_order | split: ','
+
+  assign has_bottom_row = false
+  if section.settings.menu_row == 'bottom' or section.settings.logo_row == 'bottom' or section.settings.actions_row == 'bottom'
+    assign has_bottom_row = true
+  endif
+%}
+
+{% capture header_menu %}
+  {% if section.settings.menu != blank %}
+    <nav class="header__menu" data-header-area="menu" aria-label="Main navigation">
+      {% for link in section.settings.menu.links %}
+        <a href="{{ link.url }}">{{ link.title | escape }}</a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+{% endcapture %}
+
+{% capture header_logo %}
+  <div class="header__logo" data-header-area="logo">
+    <a href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+      {% if section.settings.logo != blank %}
+        {{
+          section.settings.logo
+          | image_url: width: 600
+          | image_tag:
+            widths: '120, 180, 240, 360, 480, 600',
+            alt: shop.name,
+            loading: 'eager'
+        }}
+      {% else %}
+        {{ shop.name | escape }}
+      {% endif %}
+    </a>
+  </div>
+{% endcapture %}
+
+{% capture header_actions %}
+  <div class="header__icons" data-header-area="actions">
+    {% for item in icon_order %}
+      {% case item %}
+        {% when 'account' %}
+          {% if section.settings.show_account and shop.customer_accounts_enabled %}
+            <shopify-account menu="customer-account-main-menu"></shopify-account>
+          {% endif %}
+
+        {% when 'search' %}
+          {% if section.settings.show_search %}
+            <button
+              class="header__search-trigger"
+              type="button"
+              aria-label="Search"
+              aria-haspopup="dialog"
+              aria-controls="SearchModal"
+              data-search-open
+            >
+              {{ 'icon-search.svg' | inline_asset_content }}
+            </button>
+          {% endif %}
+
+        {% when 'cart' %}
+          {% if section.settings.show_cart %}
+            <button
+              type="button"
+              aria-label="Open cart"
+              data-cart-drawer-open
+            >
+              {{ 'icon-cart.svg' | inline_asset_content }}
+              {% if cart.item_count > 0 %}
+                <sup>{{ cart.item_count }}</sup>
+              {% endif %}
+            </button>
+          {% endif %}
+      {% endcase %}
+    {% endfor %}
+  </div>
+{% endcapture %}
+
 <style>
   #shopify-section-{{ section.id }} {
-    position: absolute;
-    top: 42px;
-    left: 0;
-    z-index: 20;
+    --header-height: {{ section.settings.header_height }}px;
+    --header-mobile-height: {{ section.settings.mobile_header_height }}px;
+    --header-padding-x: {{ section.settings.horizontal_padding }}px;
+    --header-mobile-padding-x: {{ section.settings.mobile_horizontal_padding }}px;
+
+    --header-logo-size: {{ section.settings.logo_font_size }}px;
+    --header-mobile-logo-size: {{ section.settings.mobile_logo_font_size }}px;
+    --header-logo-width: {{ section.settings.logo_width }}px;
+    --header-logo-height: {{ section.settings.logo_height }}px;
+    --header-logo-radius: {{ section.settings.logo_corner_radius }}px;
+
+    --header-menu-size: {{ section.settings.menu_font_size }}px;
+    --header-icon-size: {{ section.settings.icon_size }}px;
+    --header-stroke-width: {{ section.settings.stroke_width }};
+
+    --header-menu-gap: {{ section.settings.menu_gap }}px;
+    --header-icon-gap: {{ section.settings.icon_gap }}px;
+
+    --header-overlay-color: {{ header_overlay_color }};
+    --header-sticky-background: {{ header_sticky_background }};
+    --header-sticky-foreground: {{ header_sticky_foreground }};
+
+    --header-accent: {{ header_accent_color }};
+    --header-hover-color: {{ header_accent_color }};
+    --header-background-duration: {{ section.settings.background_animation_duration }}ms;
+
+    {% if is_homepage %}
+      position: absolute;
+      top: var(--announcement-bar-height, 42px);
+      right: 0;
+      left: 0;
+    {% else %}
+      position: relative;
+    {% endif %}
+
+    z-index: 100;
     width: 100%;
-    background: transparent;
+  }
+
+  #shopify-section-{{ section.id }}.is-sticky {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
   }
 </style>
 
 <header
   class="site-header full-width"
-  style="--header-text-color: var(--color-foreground);"
+  data-site-header
+  data-header-home="{{ is_homepage }}"
 >
   <div class="site-header__inner">
 
-    <!-- Desktop menu -->
+    <!-- Desktop header -->
+    <div class="header__desktop">
 
-    <nav
-      class="header__menu"
-      data-position="{{ section.settings.menu_position }}"
-      aria-label="Main navigation"
-    >
-      {% for link in section.settings.menu.links %}
-        <a href="{{ link.url }}">
-          {{ link.title | escape }}
-        </a>
-      {% endfor %}
-    </nav>
-
-    <!-- Desktop logo -->
-
-    <div
-      class="header__logo"
-      data-position="{{ section.settings.logo_position }}"
-    >
-      <a href="{{ routes.root_url }}">
-        {{ shop.name | escape }}
-      </a>
-    </div>
-
-    <!-- Desktop icons -->
-
-    <div
-      class="header__icons"
-      data-position="{{ section.settings.icons_position }}"
-    >
-      {% if section.settings.show_account %}
-        <a href="{{ routes.account_url }}" aria-label="Account">
-          {{ 'icon-account.svg' | inline_asset_content }}
-        </a>
-      {% endif %}
-
-      {% if section.settings.show_search %}
-        <button
-          class="header__search-trigger"
-          type="button"
-          aria-label="Search"
-          aria-haspopup="dialog"
-          aria-controls="SearchModal"
-          data-search-open
-        >
-        {{ 'icon-search.svg' | inline_asset_content }}
-        </button>
-      {% endif %}
-
-      {% if section.settings.show_cart %}
-        <a href="{{ routes.cart_url }}" aria-label="Cart">
-          {{ 'icon-cart.svg' | inline_asset_content }}
-
-          {% if cart.item_count > 0 %}
-            <sup>{{ cart.item_count }}</sup>
+      <!-- Top row -->
+      <div class="header__row header__row--top">
+        <div class="header__slot header__slot--left">
+          {% if section.settings.menu_row == 'top' and section.settings.menu_position == 'left' %}
+            {{ header_menu }}
           {% endif %}
-        </a>
+          {% if section.settings.logo_row == 'top' and section.settings.logo_position == 'left' %}
+            {{ header_logo }}
+          {% endif %}
+          {% if section.settings.actions_row == 'top' and section.settings.actions_position == 'left' %}
+            {{ header_actions }}
+          {% endif %}
+        </div>
+
+        <div class="header__slot header__slot--center">
+          {% if section.settings.menu_row == 'top' and section.settings.menu_position == 'center' %}
+            {{ header_menu }}
+          {% endif %}
+          {% if section.settings.logo_row == 'top' and section.settings.logo_position == 'center' %}
+            {{ header_logo }}
+          {% endif %}
+          {% if section.settings.actions_row == 'top' and section.settings.actions_position == 'center' %}
+            {{ header_actions }}
+          {% endif %}
+        </div>
+
+        <div class="header__slot header__slot--right">
+          {% if section.settings.menu_row == 'top' and section.settings.menu_position == 'right' %}
+            {{ header_menu }}
+          {% endif %}
+          {% if section.settings.logo_row == 'top' and section.settings.logo_position == 'right' %}
+            {{ header_logo }}
+          {% endif %}
+          {% if section.settings.actions_row == 'top' and section.settings.actions_position == 'right' %}
+            {{ header_actions }}
+          {% endif %}
+        </div>
+      </div>
+
+      {% if has_bottom_row %}
+        <!-- Bottom row -->
+        <div class="header__row header__row--bottom">
+          <div class="header__slot header__slot--left">
+            {% if section.settings.menu_row == 'bottom' and section.settings.menu_position == 'left' %}
+              {{ header_menu }}
+            {% endif %}
+            {% if section.settings.logo_row == 'bottom' and section.settings.logo_position == 'left' %}
+              {{ header_logo }}
+            {% endif %}
+            {% if section.settings.actions_row == 'bottom' and section.settings.actions_position == 'left' %}
+              {{ header_actions }}
+            {% endif %}
+          </div>
+
+          <div class="header__slot header__slot--center">
+            {% if section.settings.menu_row == 'bottom' and section.settings.menu_position == 'center' %}
+              {{ header_menu }}
+            {% endif %}
+            {% if section.settings.logo_row == 'bottom' and section.settings.logo_position == 'center' %}
+              {{ header_logo }}
+            {% endif %}
+            {% if section.settings.actions_row == 'bottom' and section.settings.actions_position == 'center' %}
+              {{ header_actions }}
+            {% endif %}
+          </div>
+
+          <div class="header__slot header__slot--right">
+            {% if section.settings.menu_row == 'bottom' and section.settings.menu_position == 'right' %}
+              {{ header_menu }}
+            {% endif %}
+            {% if section.settings.logo_row == 'bottom' and section.settings.logo_position == 'right' %}
+              {{ header_logo }}
+            {% endif %}
+            {% if section.settings.actions_row == 'bottom' and section.settings.actions_position == 'right' %}
+              {{ header_actions }}
+            {% endif %}
+          </div>
+        </div>
       {% endif %}
     </div>
 
     <!-- Mobile header -->
-
     <div class="header__mobile">
-
       <div class="header__mobile-left">
-
         <button
           class="header__menu-toggle"
           type="button"
@@ -110,54 +271,55 @@
             {{ 'icon-search.svg' | inline_asset_content }}
           </button>
         {% endif %}
-
       </div>
 
       <div class="header__mobile-logo">
-        <a href="{{ routes.root_url }}">
-          {{ shop.name | escape }}
+        <a href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+          {% if section.settings.logo != blank %}
+            {{
+              section.settings.logo
+              | image_url: width: 600
+              | image_tag:
+                widths: '120, 180, 240, 360, 480, 600',
+                alt: shop.name,
+                loading: 'eager'
+            }}
+          {% else %}
+            {{ shop.name | escape }}
+          {% endif %}
         </a>
       </div>
 
       <div class="header__mobile-icons">
-
-        {% if section.settings.show_account %}
-          <a href="{{ routes.account_url }}" aria-label="Account">
-            {{ 'icon-account.svg' | inline_asset_content }}
-          </a>
+        {% if section.settings.show_account and shop.customer_accounts_enabled %}
+          <shopify-account menu="customer-account-main-menu"></shopify-account>
         {% endif %}
 
         {% if section.settings.show_cart %}
-          <a href="{{ routes.cart_url }}" aria-label="Cart">
+          <button type="button" aria-label="Open cart" data-cart-drawer-open>
             {{ 'icon-cart.svg' | inline_asset_content }}
-
             {% if cart.item_count > 0 %}
               <sup>{{ cart.item_count }}</sup>
             {% endif %}
-          </a>
+          </button>
         {% endif %}
-
       </div>
-
     </div>
-
   </div>
 
-  <!-- Mobile navigation drawer -->
-
+  <!-- Mobile navigation -->
   <nav
     class="header__mobile-menu"
     id="MobileMenu-{{ section.id }}"
     aria-label="Mobile navigation"
     hidden
   >
-    {% for link in section.settings.menu.links %}
-      <a href="{{ link.url }}">
-        {{ link.title | escape }}
-      </a>
-    {% endfor %}
+    {% if section.settings.menu != blank %}
+      {% for link in section.settings.menu.links %}
+        <a href="{{ link.url }}">{{ link.title | escape }}</a>
+      {% endfor %}
+    {% endif %}
   </nav>
-
 </header>
 
 {% if section.settings.show_search %}
@@ -169,67 +331,345 @@
   "name": "Header",
   "settings": [
     {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
       "type": "link_list",
       "id": "menu",
       "label": "Menu",
       "default": "main-menu"
     },
     {
+      "type": "header",
+      "content": "Logo placement"
+    },
+    {
       "type": "select",
-      "id": "menu_position",
-      "label": "Desktop menu position",
-      "default": "1",
+      "id": "logo_row",
+      "label": "Logo row",
+      "default": "top",
       "options": [
-        { "value": "1", "label": "Left" },
-        { "value": "2", "label": "Middle" },
-        { "value": "3", "label": "Right" }
+        { "value": "top", "label": "Top row" },
+        { "value": "bottom", "label": "Bottom row" }
       ]
     },
     {
       "type": "select",
       "id": "logo_position",
-      "label": "Desktop logo position",
-      "default": "2",
+      "label": "Logo position",
+      "default": "center",
       "options": [
-        { "value": "1", "label": "Left" },
-        { "value": "2", "label": "Middle" },
-        { "value": "3", "label": "Right" }
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Menu placement"
+    },
+    {
+      "type": "select",
+      "id": "menu_row",
+      "label": "Menu row",
+      "default": "top",
+      "options": [
+        { "value": "top", "label": "Top row" },
+        { "value": "bottom", "label": "Bottom row" }
       ]
     },
     {
       "type": "select",
-      "id": "icons_position",
-      "label": "Desktop icons position",
-      "default": "3",
+      "id": "menu_position",
+      "label": "Menu position",
+      "default": "left",
       "options": [
-        { "value": "1", "label": "Left" },
-        { "value": "2", "label": "Middle" },
-        { "value": "3", "label": "Right" }
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
       ]
     },
     {
-      "type": "color",
-      "id": "text_color",
-      "label": "Header text and icon color",
-      "default": "#FFFFFF"
+      "type": "header",
+      "content": "Actions placement"
+    },
+    {
+      "type": "select",
+      "id": "actions_row",
+      "label": "Actions row",
+      "default": "top",
+      "options": [
+        { "value": "top", "label": "Top row" },
+        { "value": "bottom", "label": "Bottom row" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "actions_position",
+      "label": "Actions position",
+      "default": "right",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "icon_order",
+      "label": "Icon order",
+      "default": "account,search,cart",
+      "options": [
+        { "value": "account,search,cart", "label": "Account - Search - Cart" },
+        { "value": "account,cart,search", "label": "Account - Cart - Search" },
+        { "value": "search,account,cart", "label": "Search - Account - Cart" },
+        { "value": "search,cart,account", "label": "Search - Cart - Account" },
+        { "value": "cart,account,search", "label": "Cart - Account - Search" },
+        { "value": "cart,search,account", "label": "Cart - Search - Account" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo image width",
+      "min": 60,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "default": 140
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "Logo image height",
+      "min": 20,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "logo_corner_radius",
+      "label": "Logo corner radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "logo_font_size",
+      "label": "Text logo size",
+      "min": 14,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "mobile_logo_font_size",
+      "label": "Mobile text logo size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Header visibility"
     },
     {
       "type": "checkbox",
       "id": "show_account",
-      "label": "Show account icon",
+      "label": "Show account",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "show_search",
-      "label": "Show search icon",
+      "label": "Show search",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "show_cart",
-      "label": "Show cart icon",
+      "label": "Show cart",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Header dimensions"
+    },
+    {
+      "type": "range",
+      "id": "header_height",
+      "label": "Desktop row height",
+      "min": 48,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "range",
+      "id": "mobile_header_height",
+      "label": "Mobile height",
+      "min": 48,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "horizontal_padding",
+      "label": "Desktop horizontal padding",
+      "min": 12,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_horizontal_padding",
+      "label": "Mobile horizontal padding",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "menu_font_size",
+      "label": "Menu text size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 19
+    },
+    {
+      "type": "range",
+      "id": "stroke_width",
+      "label": "Menu and icon stroke thickness",
+      "min": 1,
+      "max": 2.5,
+      "step": 0.1,
+      "default": 1.4
+    },
+    {
+      "type": "range",
+      "id": "menu_gap",
+      "label": "Menu item spacing",
+      "min": 8,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "icon_gap",
+      "label": "Icon spacing",
+      "min": 8,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Accent and hover color"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_accent_color",
+      "label": "Use theme accent color",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "custom_accent_color",
+      "label": "Custom accent and hover color",
+      "default": "#B08D57"
+    },
+    {
+      "type": "header",
+      "content": "Homepage overlay colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_overlay_color",
+      "label": "Use theme foreground color",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "overlay_text_color",
+      "label": "Overlay text and icon color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Sticky header colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_sticky_colors",
+      "label": "Use theme background and foreground colors",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "sticky_background_color",
+      "label": "Sticky background color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "sticky_text_color",
+      "label": "Sticky text and icon color",
+      "default": "#171717"
+    },
+    {
+      "type": "header",
+      "content": "Scroll animation"
+    },
+    {
+      "type": "range",
+      "id": "background_animation_duration",
+      "label": "Background transition duration",
+      "min": 100,
+      "max": 800,
+      "step": 50,
+      "unit": "ms",
+      "default": 350
     }
   ],
   "presets": [

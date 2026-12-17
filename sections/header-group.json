@@ -15,15 +15,12 @@
         "announcement_2": {
           "type": "announcement",
           "settings": {
-            "text": "Free shipping on orders over ₦50,000",
+            "text": "Free shipping on orders over $50",
             "link": ""
           }
         }
       },
-      "block_order": [
-        "announcement_1",
-        "announcement_2"
-      ],
+      "block_order": ["announcement_1", "announcement_2"],
       "settings": {
         "background_color": "#222222",
         "text_color": "#ffffff",
@@ -36,8 +33,5 @@
       "settings": {}
     }
   },
-  "order": [
-    "announcement",
-    "header"
-  ]
+  "order": ["announcement", "header"]
 }

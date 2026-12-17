@@ -44,6 +44,8 @@
       let transitionTimer = null;
       let animationFrame = null;
       let isFocused = false;
+      let isHovered = false;
+      let isTouching = false;
       let transitionToken = 0;
 
       function stopTimer() {
@@ -54,7 +56,9 @@
       function startTimer() {
         stopTimer();
 
-        if (document.hidden || isFocused) return;
+        if (document.hidden || isFocused || isHovered || isTouching) {
+          return;
+        }
 
         timer = window.setInterval(() => {
           changeAnnouncement(1);
@@ -67,10 +71,10 @@
         currentIndex =
           (currentIndex + direction + messages.length) % messages.length;
 
+        if (previousIndex === currentIndex) return;
+
         const outgoing = messages[previousIndex];
         const incoming = messages[currentIndex];
-
-        if (outgoing === incoming) return;
 
         transitionToken++;
         const token = transitionToken;
@@ -97,11 +101,11 @@
           return;
         }
 
-        outgoing.classList.add("is-leaving");
+        outgoing.classList.add("is-active", "is-leaving");
         incoming.classList.add("is-entering");
 
-        // Register the starting positions before transitioning.
-        void incoming.offsetWidth;
+        // Establish the initial animation positions.
+        void viewport.offsetWidth;
 
         animationFrame = requestAnimationFrame(() => {
           if (token !== transitionToken) return;
@@ -113,8 +117,9 @@
         transitionTimer = window.setTimeout(() => {
           if (token !== transitionToken) return;
 
-          outgoing.classList.remove("is-leaving");
-        }, 450);
+          outgoing.classList.remove("is-active", "is-leaving");
+          bar.classList.remove("is-reverse");
+        }, 400);
       }
 
       function handlePrevious() {
@@ -139,6 +144,16 @@
         }
       }
 
+      function handlePointerEnter() {
+        isHovered = true;
+        stopTimer();
+      }
+
+      function handlePointerLeave() {
+        isHovered = false;
+        startTimer();
+      }
+
       function handleVisibilityChange() {
         if (document.hidden) {
           stopTimer();
@@ -156,11 +171,16 @@
         touchStartX = event.touches[0].clientX;
         touchStartY = event.touches[0].clientY;
 
+        isTouching = true;
         stopTimer();
       }
 
       function handleTouchEnd(event) {
-        if (touchStartX === null || !event.changedTouches.length) return;
+        if (touchStartX === null || !event.changedTouches.length) {
+          isTouching = false;
+          startTimer();
+          return;
+        }
 
         const distanceX = event.changedTouches[0].clientX - touchStartX;
         const distanceY = event.changedTouches[0].clientY - touchStartY;
@@ -170,6 +190,7 @@
 
         touchStartX = null;
         touchStartY = null;
+        isTouching = false;
 
         if (horizontalSwipe) {
           changeAnnouncement(distanceX < 0 ? 1 : -1);
@@ -181,15 +202,17 @@
       function handleTouchCancel() {
         touchStartX = null;
         touchStartY = null;
+        isTouching = false;
         startTimer();
       }
 
-      // Navigation controls are optional.
       previousButton?.addEventListener("click", handlePrevious);
       nextButton?.addEventListener("click", handleNext);
 
       bar.addEventListener("focusin", handleFocusIn);
       bar.addEventListener("focusout", handleFocusOut);
+      bar.addEventListener("pointerenter", handlePointerEnter);
+      bar.addEventListener("pointerleave", handlePointerLeave);
 
       document.addEventListener("visibilitychange", handleVisibilityChange);
 
@@ -219,6 +242,8 @@
 
         bar.removeEventListener("focusin", handleFocusIn);
         bar.removeEventListener("focusout", handleFocusOut);
+        bar.removeEventListener("pointerenter", handlePointerEnter);
+        bar.removeEventListener("pointerleave", handlePointerLeave);
 
         document.removeEventListener(
           "visibilitychange",
