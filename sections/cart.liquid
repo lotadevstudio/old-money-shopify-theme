@@ -2,7 +2,7 @@
 {{ 'cart.css' | asset_url | stylesheet_tag }}
 
 <section
-  class="main-cart"
+  class="main-cart mobile-full-width"
   data-cart-page
   data-free-shipping-enabled="{{ settings.cart_free_shipping_enabled }}"
   data-free-shipping-goal="{{ settings.cart_free_shipping_goal | times: 100 }}"

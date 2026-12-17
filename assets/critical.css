@@ -117,6 +117,13 @@ body {
   grid-column: 1 / -1;
 }
 
+/* Full-width utility for mobile screens only */
+@media (max-width: 749px) {
+  .shopify-section > .mobile-full-width {
+    grid-column: 1 / -1;
+  }
+}
+
 body {
   font-family: var(--font-primary--family);
   background-color: var(--color-background);

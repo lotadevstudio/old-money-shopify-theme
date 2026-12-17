@@ -10,7 +10,7 @@
 
 .main-cart__container {
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--cart-content-width, 1200px);
   margin: 0 auto;
 }
 
@@ -55,7 +55,9 @@
 
 .main-cart__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, var(--cart-summary-width, 340px));
   align-items: start;
   gap: 64px;
 }
@@ -74,6 +76,7 @@
 }
 
 .main-cart .cart-drawer__item {
+  min-width: 0;
   grid-template-columns: 120px minmax(0, 1fr) auto;
   gap: 24px;
   padding-bottom: 24px;
@@ -82,10 +85,12 @@
 
 .main-cart .cart-drawer__item-image {
   width: 120px;
+  max-width: 100%;
 }
 
 .main-cart .cart-drawer__item-title {
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 .main-cart .cart-drawer__item-price {
@@ -93,6 +98,10 @@
 }
 
 .main-cart .cart-drawer__item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
   margin-top: 16px;
 }
 
@@ -107,6 +116,7 @@
 .main-cart__summary {
   position: sticky;
   top: 30px;
+  min-width: 0;
   padding: 28px;
   border: 1px solid #e6e4de;
   background: #fff;
@@ -128,6 +138,9 @@
 }
 
 .main-cart__summary .cart-drawer__subtotal {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
   padding-top: 20px;
   border-top: 1px solid #e6e4de;
 }
@@ -137,6 +150,7 @@
 }
 
 .main-cart__summary .cart-drawer__checkout {
+  width: 100%;
   min-height: 54px;
 }
 
@@ -155,6 +169,11 @@
   min-height: 400px;
 }
 
+.main-cart .cart-drawer__empty[hidden],
+.main-cart [hidden] {
+  display: none !important;
+}
+
 /* =====================================
    MESSAGES
 ===================================== */
@@ -164,13 +183,42 @@
 }
 
 /* =====================================
-   RESPONSIVE
+   ACCESSIBILITY & INTERACTIONS
 ===================================== */
 
-@media (max-width: 900px) {
+.main-cart a:focus-visible,
+.main-cart button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.main-cart .cart-drawer__shipping-track {
+  overflow: hidden;
+}
+
+/* =====================================
+   TABLET
+===================================== */
+
+@media (max-width: 1000px) {
   .main-cart__layout {
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 32px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .main-cart__summary {
+    position: static;
+    width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .main-cart {
+    padding: 45px 20px 70px;
+  }
+
+  .main-cart__header {
+    margin-bottom: 28px;
   }
 
   .main-cart .cart-drawer__item {
@@ -187,25 +235,9 @@
   }
 }
 
-@media (max-width: 700px) {
-  .main-cart {
-    padding: 45px 20px 70px;
-  }
-
-  .main-cart__layout {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-
-  .main-cart__summary {
-    position: static;
-    width: 100%;
-  }
-
-  .main-cart__header {
-    margin-bottom: 28px;
-  }
-}
+/* =====================================
+   MOBILE
+===================================== */
 
 @media (max-width: 480px) {
   .main-cart {
@@ -236,39 +268,26 @@
   }
 }
 
-.main-cart .cart-drawer__empty[hidden] {
-  display: none !important;
-}
-
-.main-cart__container {
-  width: 100%;
-  max-width: var(--cart-content-width, 1200px);
-  margin: 0 auto;
-}
-
-.main-cart__layout {
-  display: grid;
-  grid-template-columns:
-    minmax(0, 1fr)
-    minmax(280px, var(--cart-summary-width, 340px));
-  align-items: start;
-  gap: 64px;
-}
-
 /* =====================================
-   ACCESSIBILITY & INTERACTIONS
+   SMALL MOBILE
 ===================================== */
 
-.main-cart a:focus-visible,
-.main-cart button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-}
+@media (max-width: 360px) {
+  .main-cart {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
 
-.main-cart .cart-drawer__shipping-track {
-  overflow: hidden;
-}
+  .main-cart .cart-drawer__item {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 12px;
+  }
 
-.main-cart [hidden] {
-  display: none !important;
+  .main-cart .cart-drawer__item-image {
+    width: 68px;
+  }
+
+  .main-cart__summary {
+    padding: 18px;
+  }
 }
