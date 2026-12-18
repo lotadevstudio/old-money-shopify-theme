@@ -2,8 +2,9 @@
 
 .brand-statement {
   width: 100%;
-  padding: 72px 0;
-  background: var(--color-background);
+  padding: var(--brand-statement-padding-top, 72px) 0
+    var(--brand-statement-padding-bottom, 72px);
+  background: #faf9f7;
   color: var(--color-foreground);
 }
 
@@ -12,9 +13,7 @@
   grid-template-columns: 1.15fr 0.85fr;
   align-items: center;
   gap: clamp(40px, 7vw, 100px);
-
   width: min(calc(100% - 48px), var(--page-width, 1400px));
-
   margin-inline: auto;
 }
 
@@ -54,6 +53,7 @@
   color: var(--color-accent);
   font-size: 11px;
   letter-spacing: 0.16em;
+  line-height: 1.5;
   text-transform: uppercase;
 }
 
@@ -64,6 +64,7 @@
   font-size: clamp(34px, 4vw, 52px);
   font-weight: var(--font-heading--weight);
   line-height: 1.12;
+  overflow-wrap: break-word;
 }
 
 .brand-statement__description {
@@ -75,7 +76,11 @@
 }
 
 .brand-statement__description p {
-  margin: 0;
+  margin: 0 0 12px;
+}
+
+.brand-statement__description p:last-child {
+  margin-bottom: 0;
 }
 
 /* Link */
@@ -89,10 +94,20 @@
   border-bottom: 1px solid var(--color-accent);
   color: var(--color-foreground);
   font-size: 12px;
+  line-height: 1.5;
   text-decoration: none;
   transition:
     color 200ms ease,
     border-color 200ms ease;
+}
+
+.brand-statement__link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 5px;
+}
+
+.brand-statement__link span {
+  transition: transform 200ms ease;
 }
 
 @media (hover: hover) {
@@ -100,13 +115,31 @@
     color: var(--color-accent);
     border-color: var(--color-foreground);
   }
+
+  .brand-statement__link:hover span {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Tablet */
+
+@media (min-width: 750px) and (max-width: 989px) {
+  .brand-statement__container {
+    gap: 40px;
+    grid-template-columns: 1fr 0.9fr;
+  }
+
+  .brand-statement__heading {
+    font-size: clamp(32px, 4.5vw, 44px);
+  }
 }
 
 /* Mobile */
 
 @media (max-width: 749px) {
   .brand-statement {
-    padding: 44px 0;
+    padding: var(--brand-statement-padding-top, 44px) 0
+      var(--brand-statement-padding-bottom, 44px);
   }
 
   .brand-statement__container {
@@ -136,6 +169,7 @@
   .brand-statement__description {
     margin-top: 16px;
     font-size: 13px;
+    line-height: 1.8;
   }
 
   .brand-statement__link {
@@ -146,7 +180,8 @@
 /* Reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-statement__link {
+  .brand-statement__link,
+  .brand-statement__link span {
     transition: none;
   }
 }

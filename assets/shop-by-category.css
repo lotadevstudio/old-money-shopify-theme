@@ -1,9 +1,12 @@
-/* Section */
+/* =====================================
+   SHOP BY CATEGORY
+===================================== */
 
 .shop-by-category {
   width: 100%;
-  padding: 64px 0;
-  background: var(--color-background);
+  padding: var(--category-padding-top, 64px) 0
+    var(--category-padding-bottom, 64px);
+  background: #faf9f7;
   color: var(--color-foreground);
 }
 
@@ -12,14 +15,20 @@
   margin-inline: auto;
 }
 
-/* Header */
+/* =====================================
+   HEADER
+===================================== */
 
 .shop-by-category__header {
   display: flex;
-  align-items: end;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
   margin-bottom: 28px;
+}
+
+.shop-by-category__intro {
+  min-width: 0;
 }
 
 .shop-by-category__eyebrow {
@@ -47,15 +56,20 @@
   opacity: 0.7;
 }
 
-/* Collection list - Desktop */
+/* =====================================
+   COLLECTION GRID
+===================================== */
 
 .shop-by-category__list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--category-columns, 4), minmax(0, 1fr));
   gap: 16px;
+  min-width: 0;
 }
 
-/* Collection card */
+/* =====================================
+   CATEGORY CARD
+===================================== */
 
 .category-card {
   display: block;
@@ -67,7 +81,7 @@
 .category-card__media {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: var(--category-image-ratio, 4 / 5);
   overflow: hidden;
   background: #dedbd4;
   isolation: isolate;
@@ -115,7 +129,6 @@
   bottom: 18px;
   left: 18px;
   z-index: 2;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -138,12 +151,10 @@
   flex: 0 0 34px;
   align-items: center;
   justify-content: center;
-
   width: 34px;
   height: 34px;
   border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
-
   font-size: 16px;
   transition:
     background 250ms ease,
@@ -151,7 +162,9 @@
     transform 250ms ease;
 }
 
-/* Hover */
+/* =====================================
+   HOVER & FOCUS
+===================================== */
 
 @media (hover: hover) {
   .category-card:hover .category-card__image {
@@ -165,7 +178,24 @@
   }
 }
 
-/* Mobile carousel */
+.category-card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* =====================================
+   TABLET
+===================================== */
+
+@media (max-width: 990px) and (min-width: 750px) {
+  .shop-by-category__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =====================================
+   MOBILE CAROUSEL
+===================================== */
 
 @media (max-width: 749px) {
   .shop-by-category {
@@ -177,7 +207,7 @@
   }
 
   .shop-by-category__header {
-    align-items: start;
+    align-items: flex-start;
     flex-direction: column;
     gap: 9px;
     margin-bottom: 20px;
@@ -195,15 +225,12 @@
   .shop-by-category__list {
     display: flex;
     gap: 12px;
-
     overflow-x: auto;
     overflow-y: hidden;
-
     scroll-snap-type: x mandatory;
     scroll-padding-inline: 0;
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
-
     scrollbar-width: none;
   }
 
@@ -212,12 +239,8 @@
   }
 
   .category-card {
-    flex: 0 0 76%;
+    flex: 0 0 var(--category-mobile-card-width, 75%);
     scroll-snap-align: start;
-  }
-
-  .category-card__media {
-    aspect-ratio: 4 / 5;
   }
 
   .category-card__content {
@@ -239,11 +262,37 @@
   }
 }
 
-/* Reduced motion */
+/* =====================================
+   SMALL MOBILE
+===================================== */
+
+@media (max-width: 380px) {
+  .shop-by-category__container {
+    width: calc(100% - 24px);
+  }
+
+  .category-card__content {
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+  }
+
+  .category-card__title {
+    font-size: 15px;
+  }
+}
+
+/* =====================================
+   REDUCED MOTION
+===================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .category-card__image,
   .category-card__arrow {
     transition: none;
+  }
+
+  .shop-by-category__list {
+    scroll-behavior: auto;
   }
 }

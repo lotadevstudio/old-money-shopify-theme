@@ -1,21 +1,37 @@
+
 {% assign selected_collections = section.settings.collections %}
 
 {% if selected_collections != blank %}
   {{ 'shop-by-category.css' | asset_url | stylesheet_tag }}
 
-  <section class="shop-by-category full-width">
+  <section
+    id="shop-by-category-{{ section.id }}"
+    class="shop-by-category full-width"
+    style="
+      --category-columns: {{ section.settings.columns_desktop }};
+      --category-image-ratio: {{ section.settings.image_ratio }};
+      --category-mobile-card-width: {{ section.settings.mobile_card_width }}%;
+      --category-padding-top: {{ section.settings.padding_top }}px;
+      --category-padding-bottom: {{ section.settings.padding_bottom }}px;
+    "
+    aria-labelledby="shop-by-category-heading-{{ section.id }}"
+  >
     <div class="shop-by-category__container">
 
-      <div class="shop-by-category__header">
-        <div>
+      <header class="shop-by-category__header">
+        <div class="shop-by-category__intro">
+
           {% if section.settings.eyebrow != blank %}
             <span class="shop-by-category__eyebrow">
               {{ section.settings.eyebrow | escape }}
             </span>
           {% endif %}
 
-          <h2 class="shop-by-category__heading">
-            {{ section.settings.heading | escape }}
+          <h2
+            id="shop-by-category-heading-{{ section.id }}"
+            class="shop-by-category__heading"
+          >
+            {{ section.settings.heading | default: 'Shop by category' | escape }}
           </h2>
         </div>
 
@@ -24,9 +40,14 @@
             {{ section.settings.subheading | escape }}
           </p>
         {% endif %}
-      </div>
+      </header>
 
-      <div class="shop-by-category__list">
+      <div
+        class="shop-by-category__list"
+        role="region"
+        aria-label="Shop collections"
+        tabindex="0"
+      >
         {% for collection in selected_collections %}
           {% render 'category-card',
             collection: collection
@@ -44,6 +65,10 @@
   "tag": "section",
   "settings": [
     {
+      "type": "header",
+      "content": "Section content"
+    },
+    {
       "type": "text",
       "id": "eyebrow",
       "label": "Eyebrow",
@@ -58,7 +83,7 @@
     {
       "type": "text",
       "id": "subheading",
-      "label": "Subheading",
+      "label": "Description",
       "default": "Find your everyday essentials."
     },
     {
@@ -66,6 +91,80 @@
       "id": "collections",
       "label": "Featured collections",
       "limit": 4
+    },
+    {
+      "type": "header",
+      "content": "Card layout"
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Desktop columns",
+      "options": [
+        {
+          "value": "3",
+          "label": "3 columns"
+        },
+        {
+          "value": "4",
+          "label": "4 columns"
+        }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Card image ratio",
+      "options": [
+        {
+          "value": "4 / 5",
+          "label": "Portrait"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Tall portrait"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        }
+      ],
+      "default": "4 / 5"
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_width",
+      "label": "Mobile card width",
+      "min": 65,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 75
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 24,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 24,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
     }
   ],
   "presets": [

@@ -11,14 +11,15 @@
 
   assign first_available_variant = product.selected_or_first_available_variant
   assign product_form_id = 'ProductCardForm-' | append: section.id | append: '-' | append: product.id
+  assign variant_select_id = 'Variant-' | append: section.id | append: '-' | append: product.id
   assign product_label = product.metafields.custom.card_label.value
 %}
 
 <article class="product-card">
-  <div class="product-card__media{% if secondary_image != blank %}
-  product-card__media--has-secondary
-  {% endif %}
-  ">
+
+  <!-- PRODUCT IMAGE -->
+
+  <div class="product-card__media{% if secondary_image != blank %} product-card__media--has-secondary{% endif %}">
     <a
       class="product-card__image-link"
       href="{{ product.url }}"
@@ -58,8 +59,14 @@
     {% endunless %}
   </div>
 
+  <!-- PRODUCT DETAILS -->
+
   <div class="product-card__details">
+
     <div class="product-card__options-row">
+
+      <!-- COLOUR SWATCHES -->
+
       <div class="product-card__swatches" aria-label="Available colours">
         {% if color_option != blank %}
           {% for color_value in color_option.values limit: 3 %}
@@ -94,6 +101,7 @@
                   assign swatch_color = '#171717'
               endcase
             %}
+
             <span
               class="product-card__swatch"
               style="--swatch-color: {{ swatch_color }};"
@@ -112,14 +120,22 @@
         {% endif %}
       </div>
 
+      <!-- QUICK ADD -->
+
       {% if product.available %}
+
         {% if product.has_only_default_variant %}
-          {% form 'product', product, id: product_form_id, class: 'product-card__quick-add-form' %}
+
+          {% form 'product', product,
+            id: product_form_id,
+            class: 'product-card__quick-add-form'
+          %}
             <input
               type="hidden"
               name="id"
               value="{{ first_available_variant.id }}"
             >
+
             <button
               type="submit"
               name="add"
@@ -129,26 +145,34 @@
               +
             </button>
           {% endform %}
+
         {% else %}
+
           <details class="product-card__variant-picker">
+
             <summary
               class="product-card__add-button"
               aria-label="Choose options for {{ product.title | escape }}"
+              aria-haspopup="true"
             >
               +
             </summary>
 
             <div class="product-card__variant-panel">
-              {% form 'product', product, class: 'product-card__variant-form' %}
+
+              {% form 'product', product,
+                class: 'product-card__variant-form'
+              %}
+
                 <label
                   class="product-card__variant-label"
-                  for="Variant-{{ section.id }}-{{ product.id }}"
+                  for="{{ variant_select_id }}"
                 >
                   Choose an option
                 </label>
 
                 <select
-                  id="Variant-{{ section.id }}-{{ product.id }}"
+                  id="{{ variant_select_id }}"
                   name="id"
                   class="product-card__variant-select"
                 >
@@ -164,14 +188,23 @@
                   {% endfor %}
                 </select>
 
-                <button type="submit" name="add" class="product-card__variant-submit">
+                <button
+                  type="submit"
+                  name="add"
+                  class="product-card__variant-submit"
+                >
                   ADD TO CART
                 </button>
+
               {% endform %}
+
             </div>
           </details>
+
         {% endif %}
+
       {% else %}
+
         <button
           class="product-card__add-button product-card__add-button--disabled"
           type="button"
@@ -180,12 +213,20 @@
         >
           +
         </button>
+
       {% endif %}
+
     </div>
 
+    <!-- TITLE -->
+
     <h3 class="product-card__title">
-      <a href="{{ product.url }}">{{ product.title | escape }}</a>
+      <a href="{{ product.url }}">
+        {{ product.title | escape }}
+      </a>
     </h3>
+
+    <!-- PRICE -->
 
     <div class="product-card__price">
       {% if product.price_varies %}
@@ -195,8 +236,152 @@
       {% endif %}
     </div>
 
+    <!-- OPTIONAL LABEL -->
+
     {% if product_label != blank %}
-      <p class="product-card__label">{{ product_label | escape }}</p>
+      <p class="product-card__label">
+        {{ product_label | escape }}
+      </p>
     {% endif %}
+
   </div>
 </article>
+
+{% unless product_card_quick_add_script_loaded %}
+  {% assign product_card_quick_add_script_loaded = true %}
+
+  <script>
+    (() => {
+      if (window.productCardQuickAddInitialized) return;
+
+      window.productCardQuickAddInitialized = true;
+
+      const pickerSelector = '.product-card__variant-picker';
+      const panelSelector = '.product-card__variant-panel';
+
+      function positionPanel(picker) {
+        if (!picker || !picker.open) return;
+
+        const summary = picker.querySelector('summary');
+        const panel = picker.querySelector(panelSelector);
+
+        if (!summary || !panel) return;
+
+        const buttonRect = summary.getBoundingClientRect();
+
+        panel.style.position = 'fixed';
+        panel.style.left = '0px';
+        panel.style.right = 'auto';
+        panel.style.top = '0px';
+
+        const panelRect = panel.getBoundingClientRect();
+        const margin = 16;
+        const gap = 8;
+
+        const viewportWidth = document.documentElement.clientWidth;
+        const viewportHeight = window.innerHeight;
+
+        const panelWidth = panelRect.width;
+        const panelHeight = panelRect.height;
+
+        // Prefer opening to the right.
+        // If there isn't enough room, open to the left.
+        let left;
+
+        if (buttonRect.left + panelWidth <= viewportWidth - margin) {
+          left = buttonRect.left;
+        } else {
+          left = buttonRect.right - panelWidth;
+        }
+
+        // Keep the panel within the horizontal viewport.
+        left = Math.max(
+          margin,
+          Math.min(left, viewportWidth - panelWidth - margin)
+        );
+
+        // Prefer below the button, otherwise open above it.
+        let top = buttonRect.bottom + gap;
+
+        if (top + panelHeight > viewportHeight - margin) {
+          top = buttonRect.top - panelHeight - gap;
+        }
+
+        // Keep the panel within the vertical viewport.
+        top = Math.max(
+          margin,
+          Math.min(top, viewportHeight - panelHeight - margin)
+        );
+
+        panel.style.left = `${left}px`;
+        panel.style.top = `${top}px`;
+      }
+
+      function closeOtherPickers(currentPicker) {
+        document.querySelectorAll(`${pickerSelector}[open]`).forEach((picker) => {
+          if (picker !== currentPicker) {
+            picker.open = false;
+            resetPanel(picker);
+          }
+        });
+      }
+
+      function resetPanel(picker) {
+        const panel = picker.querySelector(panelSelector);
+
+        if (!panel) return;
+
+        panel.style.position = '';
+        panel.style.left = '';
+        panel.style.right = '';
+        panel.style.top = '';
+      }
+
+      // Only allow one variant picker to remain open.
+      document.addEventListener('toggle', (event) => {
+        const picker = event.target;
+
+        if (!picker.matches?.(pickerSelector)) return;
+
+        if (picker.open) {
+          closeOtherPickers(picker);
+
+          requestAnimationFrame(() => {
+            positionPanel(picker);
+          });
+        } else {
+          resetPanel(picker);
+        }
+      }, true);
+
+      // Close the picker when clicking outside it.
+      document.addEventListener('click', (event) => {
+        if (event.target.closest(pickerSelector)) return;
+
+        document.querySelectorAll(`${pickerSelector}[open]`).forEach((picker) => {
+          picker.open = false;
+          resetPanel(picker);
+        });
+      });
+
+      // Keep the open panel aligned if the viewport changes.
+      window.addEventListener('resize', () => {
+        document.querySelectorAll(`${pickerSelector}[open]`).forEach(positionPanel);
+      });
+
+      window.addEventListener('scroll', () => {
+        document.querySelectorAll(`${pickerSelector}[open]`).forEach(positionPanel);
+      }, true);
+
+      // Close open pickers when the user presses Escape.
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+
+        document.querySelectorAll(`${pickerSelector}[open]`).forEach((picker) => {
+          picker.open = false;
+          resetPanel(picker);
+        });
+      });
+    })();
+  </script>
+{% endunless %}

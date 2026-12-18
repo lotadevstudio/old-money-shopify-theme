@@ -1,6 +1,15 @@
+
 {{ 'brand-statement.css' | asset_url | stylesheet_tag }}
 
-<section class="brand-statement full-width">
+<section
+  id="brand-statement-{{ section.id }}"
+  class="brand-statement full-width"
+  aria-labelledby="brand-statement-heading-{{ section.id }}"
+  style="
+    --brand-statement-padding-top: {{ section.settings.padding_top }}px;
+    --brand-statement-padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
   <div class="brand-statement__container">
 
     <div class="brand-statement__image">
@@ -28,9 +37,14 @@
         </span>
       {% endif %}
 
-      <h2 class="brand-statement__heading">
-        {{ section.settings.heading | escape }}
-      </h2>
+      {% if section.settings.heading != blank %}
+        <h2
+          id="brand-statement-heading-{{ section.id }}"
+          class="brand-statement__heading"
+        >
+          {{ section.settings.heading | escape }}
+        </h2>
+      {% endif %}
 
       {% if section.settings.description != blank %}
         <div class="brand-statement__description">
@@ -73,7 +87,7 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Less noise. Better essentials."
+      "default": "Less noise. Better essentials"
     },
     {
       "type": "richtext",
@@ -91,6 +105,30 @@
       "type": "url",
       "id": "link_url",
       "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
     }
   ],
   "presets": [

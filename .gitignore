@@ -1,17 +1,7 @@
-# OS generated files #
-######################
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-node_modules/
-
-# Shopify CLI files
+.env
+.env.*
+!.env.example
 .shopify/
-
-## Release files
-release
-*.zip
+node_modules/
+.DS_Store
+*.log
